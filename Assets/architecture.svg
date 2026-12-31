@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" width="1200" height="320" role="img" aria-label="SearchFlow Architecture Pipeline">
+  <defs>
+    <linearGradient id="abg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b0f19"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+    <linearGradient id="card" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1e293b" stop-opacity="0.88"/>
+      <stop offset="100%" stop-color="#0f172a" stop-opacity="0.92"/>
+    </linearGradient>
+    <linearGradient id="arrow" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#a855f7"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="320" rx="18" fill="url(#abg)" stroke="#334155" stroke-opacity="0.5"/>
+  <text x="600" y="42" text-anchor="middle" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="18" font-weight="700" fill="#f8fafc" letter-spacing="0.4">HOW SEARCHFLOW WORKS — SUB-5 MS PIPELINE</text>
+
+  <!-- Step 1: Triggers -->
+  <g transform="translate(46, 78)">
+    <rect width="230" height="196" rx="14" fill="url(#card)" stroke="#38bdf8" stroke-opacity="0.45"/>
+    <text x="115" y="34" text-anchor="middle" font-family="Segoe UI, Inter, sans-serif" font-size="13" font-weight="700" fill="#38bdf8">1. INSTANT TRIGGER</text>
+    <g font-family="Segoe UI, Inter, sans-serif" font-size="13" fill="#cbd5e1">
+      <text x="22" y="70">• Alt + Space global hotkey</text>
+      <text x="22" y="100">• Dynamic Island dot-to-bar</text>
+      <text x="22" y="130">• Enter to start voice input</text>
+      <text x="22" y="160">• Always-on desktop widget</text>
+    </g>
+  </g>
+
+  <path d="M 284 176 H 324" stroke="url(#arrow)" stroke-width="3" stroke-linecap="round"/>
+  <polygon points="322,168 336,176 322,184" fill="#a855f7"/>
+
+  <!-- Step 2: Parallel Engines -->
+  <g transform="translate(342, 78)">
+    <rect width="276" height="196" rx="14" fill="url(#card)" stroke="#818cf8" stroke-opacity="0.45"/>
+    <text x="138" y="34" text-anchor="middle" font-family="Segoe UI, Inter, sans-serif" font-size="13" font-weight="700" fill="#a5b4fc">2. PARALLEL INDEX &amp; VOICE</text>
+    <g font-family="Segoe UI, Inter, sans-serif" font-size="13" fill="#cbd5e1">
+      <text x="22" y="70">• Everything WM_COPYDATA IPC</text>
+      <text x="22" y="100">• Apps, Start Menu &amp; Steam ACF</text>
+      <text x="22" y="130">• 60+ ms-settings: pages</text>
+      <text x="22" y="160">• Speech 8.0 (DE+EN) / Whisper</text>
+    </g>
+  </g>
+
+  <path d="M 626 176 H 666" stroke="url(#arrow)" stroke-width="3" stroke-linecap="round"/>
+  <polygon points="664,168 678,176 664,184" fill="#a855f7"/>
+
+  <!-- Step 3: Render -->
+  <g transform="translate(684, 78)">
+    <rect width="222" height="196" rx="14" fill="url(#card)" stroke="#c084fc" stroke-opacity="0.45"/>
+    <text x="111" y="34" text-anchor="middle" font-family="Segoe UI, Inter, sans-serif" font-size="13" font-weight="700" fill="#d8b4fe">3. LIQUID GLASS UI</text>
+    <g font-family="Segoe UI, Inter, sans-serif" font-size="13" fill="#cbd5e1">
+      <text x="20" y="70">• Live screen-region blur</text>
+      <text x="20" y="100">• Zero-stretch backdrops</text>
+      <text x="20" y="130">• Live preview card</text>
+      <text x="20" y="160">• Voice aurora glow</text>
+    </g>
+  </g>
+
+  <path d="M 914 176 H 954" stroke="url(#arrow)" stroke-width="3" stroke-linecap="round"/>
+  <polygon points="952,168 966,176 952,184" fill="#a855f7"/>
+
+  <!-- Step 4: Actions -->
+  <g transform="translate(972, 78)">
+    <rect width="182" height="196" rx="14" fill="url(#card)" stroke="#34d399" stroke-opacity="0.45"/>
+    <text x="91" y="34" text-anchor="middle" font-family="Segoe UI, Inter, sans-serif" font-size="13" font-weight="700" fill="#6ee7b7">4. SMART ACTION</text>
+    <g font-family="Segoe UI, Inter, sans-serif" font-size="13" fill="#cbd5e1">
+      <text x="18" y="70">• Drop → desktop</text>
+      <text x="18" y="100">• Drop → window</text>
+      <text x="18" y="130">• /clip /timer /note</text>
+      <text x="18" y="160">• DisplayFlow sync</text>
+    </g>
+  </g>
+</svg>

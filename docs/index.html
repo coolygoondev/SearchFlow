@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SearchFlow — Liquid Glass Spotlight Launcher for Windows</title>
+  <meta name="description" content="A fast, open-source macOS-inspired Liquid Glass launcher for Windows 10/11 featuring live game/app blur, Everything MFT search, dual-engine voice input, Dynamic Island animations, smart drag &amp; drop, and DisplayFlow companion integration." />
+  <meta property="og:title" content="SearchFlow — Liquid Glass Launcher for Windows" />
+  <meta property="og:description" content="Live blur over games and apps, sub-5ms Everything IPC search, dual-engine voice input with aurora glow, built-in clipboard/timer/notes, and DisplayFlow multi-monitor profiles." />
+  <meta property="og:type" content="website" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%230b1120'/%3E%3Ccircle cx='28' cy='28' r='13' fill='none' stroke='%2360a5fa' stroke-width='5'/%3E%3Cline x1='38' y1='38' x2='49' y2='49' stroke='%23a855f7' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body data-wallpaper="aurora">
+  <!-- Ambient Live Background Layer -->
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+    <div class="grid-overlay"></div>
+  </div>
+
+  <!-- Sticky Glass Navigation -->
+  <header class="site-header">
+    <nav class="nav-inner" aria-label="Primary">
+      <a class="brand" href="#top">
+        <span class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+            <circle cx="10.5" cy="10.5" r="6.5" />
+            <line x1="15.5" y1="15.5" x2="20.5" y2="20.5" />
+          </svg>
+        </span>
+        <span class="brand-name">SearchFlow</span>
+        <span class="version-pill">v1.0</span>
+      </a>
+
+      <div class="nav-links">
+        <a href="#features">Features</a>
+        <a href="#commands">Commands</a>
+        <a href="#compare">Compare</a>
+        <a href="#displayflow">DisplayFlow</a>
+        <a href="#install">Install</a>
+      </div>
+
+      <div class="nav-actions">
+        <a class="btn btn-ghost" href="https://github.com/coolygoondev/SearchFlow" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
+            <path d="M12 .5C5.65.5.5 5.65.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.69 1.25 3.35.96.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.18-3.09-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.16 1.18a10.9 10.9 0 0 1 5.76 0c2.2-1.49 3.16-1.18 3.16-1.18.62 1.58.23 2.75.11 3.04.74.8 1.18 1.83 1.18 3.09 0 4.42-2.69 5.39-5.26 5.68.41.36.78 1.06.78 2.13v3.16c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/>
+          </svg>
+          GitHub
+        </a>
+        <a class="btn btn-primary" href="https://github.com/coolygoondev/SearchFlow/releases" target="_blank" rel="noopener">Download</a>
+      </div>
+    </nav>
+  </header>
+
+  <main id="top">
+    <!-- Hero Section -->
+    <section class="hero">
+      <div class="container">
+        <div class="hero-badges reveal">
+          <span class="badge"><span class="dot-green"></span>Open Source · MIT</span>
+          <span class="badge">.NET 10 · Windows 10/11</span>
+          <span class="badge">Zero Telemetry</span>
+        </div>
+
+        <h1 class="hero-title reveal">
+          Windows search,<br />
+          <span class="gradient-text">rebuilt in Liquid Glass.</span>
+        </h1>
+
+        <p class="hero-subtitle reveal">
+          A macOS-inspired launcher that actually blurs what is live behind it—even fullscreen games. Instant Everything MFT search, dual-engine voice with aurora glow, Dynamic Island animations, smart drag &amp; drop, and built-in DisplayFlow switching.
+        </p>
+
+        <div class="hero-cta reveal">
+          <a class="btn btn-primary btn-lg" href="#install">
+            Get Started
+            <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 10h12m-4-4 4 4-4 4" />
+            </svg>
+          </a>
+          <a class="btn btn-glass btn-lg" href="#demo">Try Live Demo</a>
+          <span class="hotkey-hint">Press <kbd>Alt</kbd> + <kbd>Space</kbd> in-app</span>
+        </div>
+
+        <!-- Interactive Live Demo Stage -->
+        <div id="demo" class="demo-stage reveal">
+          <div class="demo-toolbar">
+            <div class="demo-toolbar-group" role="group" aria-label="Backdrop wallpaper">
+              <span class="toolbar-label">Backdrop</span>
+              <button type="button" class="chip active" data-wp="aurora">Aurora</button>
+              <button type="button" class="chip" data-wp="dusk">Neon Dusk</button>
+              <button type="button" class="chip" data-wp="ocean">Ocean</button>
+              <button type="button" class="chip" data-wp="light">Frost Light</button>
+            </div>
+            <div class="demo-toolbar-group">
+              <button type="button" class="chip" id="morphBtn" title="Replay Dynamic Island dot-to-bar animation">
+                <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M13 8A5 5 0 1 1 8 3"/><path d="M8 1v4l3-2"/></svg>
+                Replay Morph
+              </button>
+              <button type="button" class="chip" id="pauseMotionBtn" aria-label="Pause ambient background animation">Pause Motion</button>
+            </div>
+          </div>
+
+          <!-- Simulated Desktop Surface -->
+          <div class="demo-desktop">
+            <!-- Fake desktop icons behind bar to prove translucency -->
+            <div class="desktop-icons" aria-hidden="true">
+              <div class="d-icon"><span class="d-glyph" style="background: linear-gradient(135deg,#3b82f6,#1d4ed8);">C</span><span>Chrome</span></div>
+              <div class="d-icon"><span class="d-glyph" style="background: linear-gradient(135deg,#1e293b,#475569);">S</span><span>Steam</span></div>
+              <div class="d-icon"><span class="d-glyph" style="background: linear-gradient(135deg,#6366f1,#a855f7);">V</span><span>VS Code</span></div>
+              <div class="d-icon"><span class="d-glyph" style="background: linear-gradient(135deg,#10b981,#047857);">Sp</span><span>Spotify</span></div>
+              <div class="d-icon"><span class="d-glyph" style="background: linear-gradient(135deg,#0ea5e9,#0284c7);">DF</span><span>DisplayFlow</span></div>
+            </div>
+
+            <!-- Interactive SearchFlow Bar -->
+            <div class="sf-shell" id="sfShell">
+              <div class="sf-bar" id="sfBar">
+                <div class="sf-aurora" id="sfAurora" aria-hidden="true"></div>
+                <span class="sf-search-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+                    <circle cx="10.5" cy="10.5" r="7" />
+                    <line x1="16" y1="16" x2="21" y2="21" />
+                  </svg>
+                </span>
+                <label class="sr-only" for="sfInput">Try SearchFlow</label>
+                <input
+                  id="sfInput"
+                  class="sf-input"
+                  type="text"
+                  placeholder="Try typing: chrome, 2560*1.5, /timer 5m, /clip, hdr..."
+                  autocomplete="off"
+                  spellcheck="false"
+                />
+                <div class="sf-controls">
+                  <button type="button" class="sf-icon-btn" id="sfMicBtn" title="Simulate Gboard-style voice aurora" aria-label="Simulate voice input" aria-pressed="false">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                      <rect x="9" y="3" width="6" height="11" rx="3" />
+                      <path d="M5 11a7 7 0 0 0 14 0" />
+                      <line x1="12" y1="18" x2="12" y2="21" />
+                    </svg>
+                  </button>
+                  <button type="button" class="sf-icon-btn" id="sfGearBtn" title="Open Liquid Glass settings popover" aria-label="Toggle settings popover" aria-expanded="false">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                      <circle cx="12" cy="12" r="3" />
+                      <path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Quick Try Chips -->
+              <div class="sf-quick-row">
+                <span>Quick try:</span>
+                <button type="button" class="sf-quick" data-query="2560*1.5">2560*1.5</button>
+                <button type="button" class="sf-quick" data-query="100 km in mi">100 km in mi</button>
+                <button type="button" class="sf-quick" data-query="/clip">/clip</button>
+                <button type="button" class="sf-quick" data-query="/timer 5m Tea">/timer 5m Tea</button>
+                <button type="button" class="sf-quick" data-query="hdr">hdr</button>
+                <button type="button" class="sf-quick" data-query="displayflow">displayflow</button>
+              </div>
+
+              <!-- Results + Live Preview Popover -->
+              <div class="sf-results-wrap" id="sfResultsWrap" hidden>
+                <div class="sf-results-list" id="sfResultsList" role="listbox" aria-label="Search results"></div>
+                <aside class="sf-preview" id="sfPreview" aria-live="polite"></aside>
+              </div>
+
+              <!-- 3-Tab Settings Popover -->
+              <div class="sf-settings-popover" id="sfSettings" hidden>
+                <div class="sf-tabs" role="tablist" aria-label="SearchFlow settings">
+                  <button type="button" class="sf-tab" role="tab" aria-selected="true" id="set-tab-design" data-set-panel="set-panel-design">Design</button>
+                  <button type="button" class="sf-tab" role="tab" aria-selected="false" id="set-tab-search" data-set-panel="set-panel-search">Search</button>
+                  <button type="button" class="sf-tab" role="tab" aria-selected="false" id="set-tab-system" data-set-panel="set-panel-system">System</button>
+                </div>
+                <div id="set-panel-design" role="tabpanel" aria-labelledby="set-tab-design" class="sf-set-panel">
+                  <label class="slider-row">
+                    <span>Blur Radius <strong id="blurVal">22 px</strong></span>
+                    <input type="range" id="blurSlider" min="4" max="44" value="22" />
+                  </label>
+                  <label class="slider-row">
+                    <span>Glass Opacity <strong id="opacVal">22%</strong></span>
+                    <input type="range" id="opacSlider" min="6" max="60" value="22" />
+                  </label>
+                  <div class="theme-pills">
+                    <button type="button" class="chip active" data-theme-pill="liquid">Liquid Glass</button>
+                    <button type="button" class="chip" data-theme-pill="frosted">Frosted Dark</button>
+                    <button type="button" class="chip" data-theme-pill="light">Light Glass</button>
+                  </div>
+                </div>
+                <div id="set-panel-search" role="tabpanel" aria-labelledby="set-tab-search" class="sf-set-panel" hidden>
+                  <div class="toggle-row"><span>Everything MFT IPC</span><span class="pill-on">ON · &lt;5 ms</span></div>
+                  <div class="toggle-row"><span>Steam Library ACF</span><span class="pill-on">ON</span></div>
+                  <div class="toggle-row"><span>60+ Windows Settings</span><span class="pill-on">ON</span></div>
+                  <div class="toggle-row"><span>Clipboard, Timer &amp; Notes</span><span class="pill-on">ON</span></div>
+                </div>
+                <div id="set-panel-system" role="tabpanel" aria-labelledby="set-tab-system" class="sf-set-panel" hidden>
+                  <div class="toggle-row"><span>Global Hotkey</span><kbd>Alt + Space</kbd></div>
+                  <div class="toggle-row"><span>Voice Engine</span><span class="pill-on">Speech 8.0 (DE + EN)</span></div>
+                  <div class="toggle-row"><span>Optional Whisper</span><span class="pill-muted">Base / Small / Tiny</span></div>
+                  <div class="toggle-row"><span>DisplayFlow Sync</span><span class="pill-on">Auto-detected</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <p class="demo-caption">Interactive browser simulation of SearchFlow's Liquid Glass engine, aurora voice wave, live preview, and Dynamic Island morph.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bento Features Grid -->
+    <section id="features" class="section">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="eyebrow">Built for speed &amp; feel</span>
+          <h2>Everything Windows Search wishes it were.</h2>
+          <p>Engineered natively in C# / .NET 10 WPF with Win32 interop for zero-bloat performance and silky compositor animations.</p>
+        </div>
+
+        <div class="bento-grid">
+          <article class="bento-card span-2 reveal">
+            <div class="card-icon icon-blue" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="4"/><path d="M7 10h10M7 14h6"/></svg>
+            </div>
+            <h3>True Live Screen Blur</h3>
+            <p>Press <kbd>Alt + Space</kbd> inside a fullscreen game, IDE, or browser—SearchFlow captures the live pixels directly behind the bar and Settings popover so glass always refracts the real scene, never a stale wallpaper.</p>
+            <div class="card-tags"><span>CopyFromScreen</span><span>Zero-stretch canvas</span><span>Dot-to-Bar morph</span></div>
+          </article>
+
+          <article class="bento-card reveal">
+            <div class="card-icon icon-violet" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5M11 8v6M8 11h6"/></svg>
+            </div>
+            <h3>Everything MFT IPC</h3>
+            <p>Zero-dependency <code>WM_COPYDATA</code> client queries a running Everything instance to search 100% of your NTFS drives in under 5 ms—with automatic built-in fallback indexing.</p>
+          </article>
+
+          <article class="bento-card reveal">
+            <div class="card-icon icon-cyan" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+            </div>
+            <h3>Dual-Engine Voice + Aurora</h3>
+            <p>Runs <code>de-DE</code> + <code>en-US</code> <strong>Speech 8.0</strong> in parallel (arbitrated by confidence), or switch to local <strong>Faster-Whisper</strong> (Tiny/Base/Small). Features a live volume-reactive Pixel-style aurora glow.</p>
+          </article>
+
+          <article class="bento-card reveal">
+            <div class="card-icon icon-emerald" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+            </div>
+            <h3>Smart Drag &amp; Drop</h3>
+            <p>Drag a result onto the Desktop to create a shortcut <strong>at your exact drop coordinates</strong> via DisplayFlow, or drag it onto any open app space to launch the window right where you released it.</p>
+          </article>
+
+          <article class="bento-card span-2 reveal">
+            <div class="card-icon icon-amber" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2 3 7l9 5 9-5-9-5ZM3 17l9 5 9-5M3 12l9 5 9-5"/></svg>
+            </div>
+            <h3>Built-in Daily Power Tools</h3>
+            <p>No plugin maze required. Clipboard history (<code>/clip</code>), quick timers with tray alerts (<code>/timer 5m Tea</code>), persistent notes (<code>/note</code>), custom shortcuts (<code>/sc</code>), math &amp; unit conversions, Steam ACF game detection, live image/code/note previews, and 60+ Windows 11 <code>ms-settings:</code> pages work out of the box.</p>
+            <div class="card-tags"><span>/clip</span><span>/timer</span><span>/note</span><span>/sc</span><span>ms-settings:</span><span>Snap Guides</span></div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Accessible Command & Voice Explorer -->
+    <section id="commands" class="section">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="eyebrow">Command reference</span>
+          <h2>One bar. Zero friction.</h2>
+        </div>
+
+        <div class="tabs-card reveal">
+          <div class="tablist" role="tablist" aria-label="SearchFlow command categories">
+            <button type="button" class="tab-btn" role="tab" id="tab-search" aria-selected="true" data-panel="panel-search">Search &amp; Files</button>
+            <button type="button" class="tab-btn" role="tab" id="tab-voice" aria-selected="false" data-panel="panel-voice">Voice Commands</button>
+            <button type="button" class="tab-btn" role="tab" id="tab-utils" aria-selected="false" data-panel="panel-utils">Utilities</button>
+            <button type="button" class="tab-btn" role="tab" id="tab-drag" aria-selected="false" data-panel="panel-drag">Drag &amp; Context</button>
+          </div>
+
+          <div class="tabpanels">
+            <div role="tabpanel" id="panel-search" aria-labelledby="tab-search" tabindex="0">
+              <div class="panel-inner cmd-grid">
+                <div><code>chrome</code><span>Fuzzy-launch installed apps, Start Menu &amp; UWP items</span></div>
+                <div><code>steam game</code><span>Reads <code>libraryfolders.vdf</code> &amp; <code>appmanifest_*.acf</code> automatically</span></div>
+                <div><code>*.pdf report</code><span>Full-PC NTFS search via Everything IPC (&lt;5 ms)</span></div>
+                <div><code>hdr / sound / vpn</code><span>60+ Windows 11 <code>ms-settings:</code> &amp; classic MMC tools</span></div>
+                <div><code>/google query</code><span>Open instant web search in default browser</span></div>
+                <div><code>/yt query</code><span>Jump straight into YouTube search results</span></div>
+              </div>
+            </div>
+
+            <div role="tabpanel" id="panel-voice" aria-labelledby="tab-voice" hidden="until-found">
+              <div class="panel-inner cmd-grid">
+                <div><code>Enter</code> (empty bar)<span>Start or stop voice input immediately without touching the mouse</span></div>
+                <div><code>Backspace</code> (after voice)<span>Deletes the entire spoken word instead of a single letter</span></div>
+                <div><code>"Open Chrome"</code><span>Auto-executes launch phrase in English or German</span></div>
+                <div><code>"Set timer 5 minutes tea"</code><span>Parses natural language into <code>/timer 5m Tea</code></span></div>
+                <div><code>"Wechsle auf Desktop"</code><span>Triggers DisplayFlow profile switch directly</span></div>
+                <div><code>voice_hints.json</code><span>Add your own custom apps, phonetic aliases &amp; Whisper paths</span></div>
+              </div>
+            </div>
+
+            <div role="tabpanel" id="panel-utils" aria-labelledby="tab-utils" hidden="until-found">
+              <div class="panel-inner cmd-grid">
+                <div><code>2560 * 1.5</code><span>Inline calculator with trig, sqrt, powers &amp; constants</span></div>
+                <div><code>100 km in mi</code><span>Instant unit conversion (length, mass, temp, data)</span></div>
+                <div><code>/clip</code> or <code>/c</code><span>Browse &amp; re-paste last 40 clipboard entries (<code>/clip clear</code>)</span></div>
+                <div><code>/timer 5m Tea</code><span>Supports <code>s</code>, <code>m</code>, <code>h</code>, combined durations &amp; <code>/timer stop</code></span></div>
+                <div><code>/note</code> / <code>/notes</code><span>Quick persistent notes with live preview card</span></div>
+                <div><code>/sc add gh https://github.com</code><span>Create, list &amp; delete custom keyword shortcuts</span></div>
+              </div>
+            </div>
+
+            <div role="tabpanel" id="panel-drag" aria-labelledby="tab-drag" hidden="until-found">
+              <div class="panel-inner cmd-grid">
+                <div><code>Drag → Desktop</code><span>Creates a shortcut right at the exact release coordinates</span></div>
+                <div><code>Drag → Open App</code><span>Launches target app &amp; places its window where dropped</span></div>
+                <div><code>Right-Click Result</code><span>Liquid Glass context menu: Admin, Reveal, Copy, Recycle</span></div>
+                <div><code>Unlock Position</code><span>Magnetic snap lines (±18 px) for pixel-perfect bar placement</span></div>
+                <div><code>Auto-Clear</code><span>Clicking the desktop clears the query and prevents stale popups</span></div>
+                <div><code>Z-Order Guard</code><span>Always yields cleanly behind newly launched windows</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Comparison Matrix -->
+    <section id="compare" class="section">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="eyebrow">Why switch</span>
+          <h2>SearchFlow vs. the alternatives.</h2>
+        </div>
+
+        <div class="table-wrap reveal">
+          <table class="compare-table">
+            <thead>
+              <tr>
+                <th>Feature</th>
+                <th class="col-sf">SearchFlow</th>
+                <th>Windows Search</th>
+                <th>Classic Launchers</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Real-time blur over fullscreen games &amp; apps</td>
+                <td class="col-sf"><span class="yes">Yes</span></td>
+                <td><span class="no">No</span></td>
+                <td><span class="partial">Static / Acrylic</span></td>
+              </tr>
+              <tr>
+                <td>Everything MFT IPC (&lt;5 ms full-PC search)</td>
+                <td class="col-sf"><span class="yes">Built-in</span></td>
+                <td><span class="no">Slow indexer</span></td>
+                <td><span class="partial">Via plugin</span></td>
+              </tr>
+              <tr>
+                <td>Dual-engine Voice (Speech 8.0 DE+EN + Whisper)</td>
+                <td class="col-sf"><span class="yes">Built-in</span></td>
+                <td><span class="partial">Basic</span></td>
+                <td><span class="no">No</span></td>
+              </tr>
+              <tr>
+                <td>Dynamic Island morph &amp; Aurora voice wave</td>
+                <td class="col-sf"><span class="yes">Yes</span></td>
+                <td><span class="no">No</span></td>
+                <td><span class="no">No</span></td>
+              </tr>
+              <tr>
+                <td>Smart drag-to-desktop &amp; drop-to-launch-window</td>
+                <td class="col-sf"><span class="yes">Yes</span></td>
+                <td><span class="no">No</span></td>
+                <td><span class="no">No</span></td>
+              </tr>
+              <tr>
+                <td>Clipboard, timer, notes, shortcuts &amp; live preview</td>
+                <td class="col-sf"><span class="yes">Built-in</span></td>
+                <td><span class="no">Separate tools</span></td>
+                <td><span class="partial">Via plugins</span></td>
+              </tr>
+              <tr>
+                <td>Multi-monitor profile switching (DisplayFlow)</td>
+                <td class="col-sf"><span class="yes">Native</span></td>
+                <td><span class="no">No</span></td>
+                <td><span class="no">No</span></td>
+              </tr>
+              <tr>
+                <td>Open source &amp; zero telemetry</td>
+                <td class="col-sf"><span class="yes">MIT · 100%</span></td>
+                <td><span class="no">No</span></td>
+                <td><span class="partial">Varies</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- DisplayFlow Companion Spotlight -->
+    <section id="displayflow" class="section">
+      <div class="container">
+        <div class="companion-card reveal">
+          <div class="companion-copy">
+            <span class="eyebrow">Companion App</span>
+            <h2>Meet DisplayFlow.</h2>
+            <p>Switch monitors, refresh rates, HDR, per-monitor wallpapers, USB-resilient audio/microphone devices, <strong>and separate Desktop folders with saved icon layouts</strong> in a single click—or directly from SearchFlow.</p>
+            <div class="df-switcher" role="group" aria-label="Preview DisplayFlow profile">
+              <button type="button" class="chip active" data-df="desktop">Desktop</button>
+              <button type="button" class="chip" data-df="gaming">Gaming / Rig</button>
+              <button type="button" class="chip" data-df="triple">Triple Setup</button>
+            </div>
+            <div class="df-meta" id="dfMeta">
+              <span><strong>Audio:</strong> Studio Headphones + Desk Mic</span>
+              <span><strong>Desktop:</strong> Default Icons (Saved layout)</span>
+            </div>
+            <a class="btn btn-glass" href="https://github.com/coolygoondev/DisplayFlow" target="_blank" rel="noopener">Explore DisplayFlow →</a>
+          </div>
+
+          <div class="companion-visual" id="dfVisual" data-profile="desktop" aria-hidden="true">
+            <div class="mon mon-left">
+              <span class="mon-tag">1080p</span>
+              <strong>Secondary</strong>
+              <small>60 Hz</small>
+            </div>
+            <div class="mon mon-main">
+              <span class="mon-tag primary">PRIMARY</span>
+              <strong>Main QHD</strong>
+              <small>165 Hz</small>
+            </div>
+            <div class="mon mon-ultra">
+              <span class="mon-tag">ALT</span>
+              <strong>Ultrawide</strong>
+              <small>200 Hz · HDR</small>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Install / Quickstart -->
+    <section id="install" class="section">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="eyebrow">Quickstart</span>
+          <h2>Up and running in 30 seconds.</h2>
+          <p>Grab a prebuilt release ZIP, or build straight from source with the .NET 10 SDK.</p>
+        </div>
+
+        <div class="install-grid reveal">
+          <div class="code-card">
+            <div class="code-head">
+              <span>1. Clone &amp; Build</span>
+              <button type="button" class="copy-btn" data-copy="git clone https://github.com/coolygoondev/SearchFlow.git&#10;cd SearchFlow&#10;dotnet build -c Release">Copy</button>
+            </div>
+            <pre><code>git clone https://github.com/coolygoondev/SearchFlow.git
+cd SearchFlow
+dotnet build -c Release</code></pre>
+          </div>
+
+          <div class="code-card">
+            <div class="code-head">
+              <span>2. Self-Test (Read-Only)</span>
+              <button type="button" class="copy-btn" data-copy=".\bin\Release\net10.0-windows\SearchFlow.exe --verify=report.txt">Copy</button>
+            </div>
+            <pre><code>.\bin\Release\net10.0-windows\SearchFlow.exe --verify=report.txt</code></pre>
+          </div>
+        </div>
+
+        <div class="optional-strip reveal">
+          <div>
+            <strong>Optional Superpowers</strong>
+            <p>Install <strong>voidtools Everything</strong> for &lt;5 ms full-PC NTFS search, <strong>DisplayFlow</strong> for multi-monitor &amp; icon-drop integration, and customize voice phrases in <code>%LOCALAPPDATA%\SearchFlow\voice_hints.json</code>.</p>
+          </div>
+          <a class="btn btn-primary" href="https://github.com/coolygoondev/SearchFlow/releases" target="_blank" rel="noopener">Download Release</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>SearchFlow</strong> &amp; <strong>DisplayFlow</strong> — Open-source Windows tools under the <a href="https://github.com/coolygoondev/SearchFlow/blob/main/LICENSE" target="_blank" rel="noopener">MIT License</a>.
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/coolygoondev/SearchFlow" target="_blank" rel="noopener">SearchFlow Repo</a>
+        <a href="https://github.com/coolygoondev/DisplayFlow" target="_blank" rel="noopener">DisplayFlow Repo</a>
+        <a href="https://github.com/coolygoondev/SearchFlow/issues" target="_blank" rel="noopener">Issues &amp; Ideas</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

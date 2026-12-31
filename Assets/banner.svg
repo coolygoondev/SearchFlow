@@ -1,0 +1,134 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 420" width="1280" height="420" role="img" aria-label="SearchFlow — Liquid Glass Launcher for Windows">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#07090f"/>
+      <stop offset="48%" stop-color="#0e1424"/>
+      <stop offset="100%" stop-color="#090c14"/>
+    </linearGradient>
+    <radialGradient id="orb1" cx="0.24" cy="0.32" r="0.38">
+      <stop offset="0%" stop-color="#4f8cff" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#4f8cff" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="orb2" cx="0.76" cy="0.28" r="0.36">
+      <stop offset="0%" stop-color="#a855f7" stop-opacity="0.42"/>
+      <stop offset="100%" stop-color="#a855f7" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="orb3" cx="0.54" cy="0.82" r="0.42">
+      <stop offset="0%" stop-color="#22d3ee" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#22d3ee" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="glassFill" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.06"/>
+    </linearGradient>
+    <linearGradient id="glassBorder" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.55"/>
+      <stop offset="40%" stop-color="#93c5fd" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.32"/>
+    </linearGradient>
+    <linearGradient id="auroraLine" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#4285f4" stop-opacity="0"/>
+      <stop offset="25%" stop-color="#4285f4" stop-opacity="0.9"/>
+      <stop offset="50%" stop-color="#a855f7" stop-opacity="0.95"/>
+      <stop offset="75%" stop-color="#22d3ee" stop-opacity="0.9"/>
+      <stop offset="100%" stop-color="#34a853" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="titleGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="60%" stop-color="#dbeafe"/>
+      <stop offset="100%" stop-color="#a5f3fc"/>
+    </linearGradient>
+    <filter id="shadow" x="-15%" y="-25%" width="130%" height="170%">
+      <feDropShadow dx="0" dy="22" stdDeviation="24" flood-color="#000000" flood-opacity="0.6"/>
+    </filter>
+    <filter id="glow" x="-20%" y="-200%" width="140%" height="500%">
+      <feGaussianBlur stdDeviation="5" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <pattern id="grid" width="44" height="44" patternUnits="userSpaceOnUse">
+      <path d="M 44 0 L 0 0 0 44" fill="none" stroke="#ffffff" stroke-opacity="0.025" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1280" height="420" rx="20" fill="url(#bg)"/>
+  <rect width="1280" height="420" rx="20" fill="url(#grid)"/>
+  <rect width="1280" height="420" rx="20" fill="url(#orb1)"/>
+  <rect width="1280" height="420" rx="20" fill="url(#orb2)"/>
+  <rect width="1280" height="420" rx="20" fill="url(#orb3)"/>
+
+  <!-- Subtle corner badge -->
+  <g transform="translate(52, 42)">
+    <rect width="166" height="30" rx="15" fill="#ffffff" fill-opacity="0.08" stroke="#ffffff" stroke-opacity="0.18"/>
+    <circle cx="17" cy="15" r="4" fill="#34d399"/>
+    <text x="30" y="19.5" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="12" font-weight="600" fill="#e2e8f0" letter-spacing="0.4">WINDOWS 10 / 11</text>
+  </g>
+
+  <g transform="translate(1062, 42)">
+    <rect width="166" height="30" rx="15" fill="#ffffff" fill-opacity="0.08" stroke="#ffffff" stroke-opacity="0.18"/>
+    <text x="83" y="19.5" text-anchor="middle" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="12" font-weight="600" fill="#cbd5e1" letter-spacing="0.3">ALT + SPACE</text>
+  </g>
+
+  <!-- Title & Tagline -->
+  <text x="640" y="142" text-anchor="middle" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="76" font-weight="800" fill="url(#titleGrad)" letter-spacing="-2.4">SearchFlow</text>
+  <text x="640" y="180" text-anchor="middle" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="22" font-weight="400" fill="#94a3b8" letter-spacing="0.1">Liquid Glass Spotlight Launcher for Windows — Live Blur, Instant MFT Search &amp; Dual Voice</text>
+
+  <!-- Floating Glass Search Bar -->
+  <g transform="translate(230, 224)" filter="url(#shadow)">
+    <!-- Bar shell -->
+    <rect width="820" height="72" rx="36" fill="url(#glassFill)" stroke="url(#glassBorder)" stroke-width="1.4"/>
+    <!-- Inner subtle top highlight -->
+    <path d="M 38 1.5 H 782" stroke="#ffffff" stroke-opacity="0.45" stroke-width="1.2" stroke-linecap="round"/>
+    <!-- Voice aurora bottom glow -->
+    <rect x="64" y="67.5" width="692" height="3.5" rx="1.75" fill="url(#auroraLine)" filter="url(#glow)"/>
+
+    <!-- Magnifier icon -->
+    <g transform="translate(32, 22)" stroke="#e2e8f0" stroke-width="2.4" fill="none" stroke-linecap="round">
+      <circle cx="11" cy="11" r="8.5"/>
+      <line x1="17.5" y1="17.5" x2="23.5" y2="23.5"/>
+    </g>
+
+    <!-- Placeholder / typed query -->
+    <text x="78" y="44" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="24" font-weight="400" fill="#f8fafc">Search apps, files, settings</text>
+    <rect x="378" y="23" width="2" height="26" rx="1" fill="#60a5fa"/>
+
+    <!-- Mic pill -->
+    <g transform="translate(706, 15)">
+      <circle cx="21" cy="21" r="20" fill="#ffffff" fill-opacity="0.12" stroke="#ffffff" stroke-opacity="0.22"/>
+      <rect x="17.2" y="11.5" width="7.6" height="12.5" rx="3.8" fill="none" stroke="#f8fafc" stroke-width="2"/>
+      <path d="M 14 21.5 A 7 7 0 0 0 28 21.5" fill="none" stroke="#f8fafc" stroke-width="2" stroke-linecap="round"/>
+      <line x1="21" y1="28.5" x2="21" y2="31.5" stroke="#f8fafc" stroke-width="2" stroke-linecap="round"/>
+    </g>
+
+    <!-- Settings pill -->
+    <g transform="translate(756, 15)">
+      <circle cx="21" cy="21" r="20" fill="#ffffff" fill-opacity="0.08" stroke="#ffffff" stroke-opacity="0.16"/>
+      <circle cx="21" cy="21" r="4.5" fill="none" stroke="#cbd5e1" stroke-width="2"/>
+      <path d="M 21 11.5 v2.5 M 21 28 v2.5 M 11.5 21 h2.5 M 28 21 h2.5 M 14.3 14.3 l1.8 1.8 M 25.9 25.9 l1.8 1.8 M 27.7 14.3 l-1.8 1.8 M 16.1 25.9 l-1.8 1.8" stroke="#cbd5e1" stroke-width="2" stroke-linecap="round"/>
+    </g>
+  </g>
+
+  <!-- Feature pills row -->
+  <g transform="translate(640, 356)" text-anchor="middle" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="13.5" font-weight="600" fill="#cbd5e1">
+    <g transform="translate(-390, 0)">
+      <rect x="-82" y="-16" width="164" height="32" rx="16" fill="#0f172a" fill-opacity="0.72" stroke="#38bdf8" stroke-opacity="0.35"/>
+      <text y="5">Live Game Blur</text>
+    </g>
+    <g transform="translate(-195, 0)">
+      <rect x="-82" y="-16" width="164" height="32" rx="16" fill="#0f172a" fill-opacity="0.72" stroke="#818cf8" stroke-opacity="0.35"/>
+      <text y="5">Everything IPC</text>
+    </g>
+    <g transform="translate(0, 0)">
+      <rect x="-82" y="-16" width="164" height="32" rx="16" fill="#0f172a" fill-opacity="0.72" stroke="#c084fc" stroke-opacity="0.35"/>
+      <text y="5">Dual Voice + Whisper</text>
+    </g>
+    <g transform="translate(195, 0)">
+      <rect x="-82" y="-16" width="164" height="32" rx="16" fill="#0f172a" fill-opacity="0.72" stroke="#22d3ee" stroke-opacity="0.35"/>
+      <text y="5">Smart Drag &amp; Drop</text>
+    </g>
+    <g transform="translate(390, 0)">
+      <rect x="-82" y="-16" width="164" height="32" rx="16" fill="#0f172a" fill-opacity="0.72" stroke="#34d399" stroke-opacity="0.35"/>
+      <text y="5">Zero Telemetry</text>
+    </g>
+  </g>
+</svg>

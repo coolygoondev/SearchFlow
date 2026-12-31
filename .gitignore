@@ -1,0 +1,27 @@
+# Build outputs
+bin/
+obj/
+publish/
+*.zip
+
+# User / IDE
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.log
+verify*.txt
+
+# Python cache
+__pycache__/
+*.pyc
+.venv/
+
+# Local configs & secrets
+voice_hints.json
+config.json
+history*.json
+notes.json
+shortcuts.json
+clipboard*.json

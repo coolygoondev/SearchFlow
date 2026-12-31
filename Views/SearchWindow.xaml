@@ -1,0 +1,859 @@
+<Window x:Class="SearchFlow.Views.SearchWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="SearchFlow"
+        Width="648"
+        SizeToContent="Height"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        ResizeMode="NoResize"
+        ShowInTaskbar="False"
+        Topmost="False"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True"
+        FontFamily="Segoe UI Variable Display, Segoe UI Variable Text, Segoe UI">
+
+    <Grid x:Name="RootGrid" Margin="28" RenderTransformOrigin="0.5,0.5">
+        <Grid.RenderTransform>
+            <TransformGroup>
+                <ScaleTransform x:Name="RootScale" ScaleX="1" ScaleY="1" />
+                <TranslateTransform x:Name="RootSlide" Y="0" />
+            </TransformGroup>
+        </Grid.RenderTransform>
+
+        <StackPanel>
+            <!-- ==================== SEARCH PILL + RESULTS ==================== -->
+            <Border x:Name="GlassOuterShell"
+                    CornerRadius="28"
+                    Padding="0"
+                    SnapsToDevicePixels="True">
+                <Border.Effect>
+                    <DropShadowEffect x:Name="OuterShadow"
+                                      BlurRadius="34"
+                                      ShadowDepth="10"
+                                      Direction="270"
+                                      Opacity="0.44"
+                                      Color="#000000" />
+                </Border.Effect>
+
+                <Grid x:Name="GlassBody" ClipToBounds="True">
+                    <!-- Dynamic rounded clip applied from code-behind matching CornerRadius -->
+
+                    <!-- Layer 1 & 2: Real Live Wallpaper Blur in a zero-size Canvas so height animations NEVER stretch the wallpaper! -->
+                    <Canvas IsHitTestVisible="False" ClipToBounds="False">
+                        <Rectangle x:Name="BlurBackdropRect"
+                                   Canvas.Left="-40"
+                                   Canvas.Top="-40"
+                                   Width="680"
+                                   Height="680">
+                            <Rectangle.Effect>
+                                <BlurEffect x:Name="MainBlurEffect"
+                                            Radius="26"
+                                            KernelType="Gaussian"
+                                            RenderingBias="Quality" />
+                            </Rectangle.Effect>
+                        </Rectangle>
+
+                        <!-- Optional subtle edge softness (disabled at 0% so blur stays 100% seamless!) -->
+                        <Rectangle x:Name="RefractionBackdropRect"
+                                   Canvas.Left="-40"
+                                   Canvas.Top="-40"
+                                   Width="680"
+                                   Height="680"
+                                   Opacity="0"
+                                   Visibility="Collapsed">
+                            <Rectangle.Effect>
+                                <BlurEffect x:Name="RefractionBlurEffect" Radius="18" KernelType="Gaussian" RenderingBias="Quality" />
+                            </Rectangle.Effect>
+                        </Rectangle>
+                    </Canvas>
+
+                    <!-- Layer 3: Translucent Glass Tint / Vibrancy -->
+                    <Border x:Name="GlassTintLayer" IsHitTestVisible="False" />
+
+                    <!-- Layer 3a: Vivid Gboard / Pixel Voice Glow inside zero-size Canvas (higher reach, reactive to live volume!) -->
+                    <Canvas x:Name="VoiceAuroraLayer" IsHitTestVisible="False" Opacity="0" ClipToBounds="False">
+                        <!-- Soft overlapping radial light orbs climbing higher into the pill as you speak -->
+                        <Ellipse x:Name="VoiceOrbBlue" Canvas.Left="-40" Canvas.Top="-12" Width="340" Height="116" Opacity="0.82">
+                            <Ellipse.Fill>
+                                <RadialGradientBrush Center="0.5,0.62" GradientOrigin="0.5,0.62" RadiusX="0.5" RadiusY="0.52">
+                                    <GradientStop Color="#FF4285F4" Offset="0.0" />
+                                    <GradientStop Color="#994285F4" Offset="0.45" />
+                                    <GradientStop Color="#004285F4" Offset="1.0" />
+                                </RadialGradientBrush>
+                            </Ellipse.Fill>
+                            <Ellipse.RenderTransform>
+                                <TransformGroup>
+                                    <ScaleTransform x:Name="OrbBlueScale" ScaleX="1" ScaleY="0.7" CenterX="170" CenterY="72" />
+                                    <TranslateTransform x:Name="OrbBlueX" X="0" />
+                                </TransformGroup>
+                            </Ellipse.RenderTransform>
+                        </Ellipse>
+
+                        <Ellipse x:Name="VoiceOrbViolet" Canvas.Left="90" Canvas.Top="-12" Width="320" Height="116" Opacity="0.78">
+                            <Ellipse.Fill>
+                                <RadialGradientBrush Center="0.5,0.62" GradientOrigin="0.5,0.62" RadiusX="0.5" RadiusY="0.52">
+                                    <GradientStop Color="#FFA142F4" Offset="0.0" />
+                                    <GradientStop Color="#88A142F4" Offset="0.45" />
+                                    <GradientStop Color="#00A142F4" Offset="1.0" />
+                                </RadialGradientBrush>
+                            </Ellipse.Fill>
+                            <Ellipse.RenderTransform>
+                                <TransformGroup>
+                                    <ScaleTransform x:Name="OrbVioletScale" ScaleX="1" ScaleY="0.7" CenterX="160" CenterY="72" />
+                                    <TranslateTransform x:Name="OrbVioletX" X="0" />
+                                </TransformGroup>
+                            </Ellipse.RenderTransform>
+                        </Ellipse>
+
+                        <Ellipse x:Name="VoiceOrbRed" Canvas.Left="220" Canvas.Top="-12" Width="320" Height="116" Opacity="0.74">
+                            <Ellipse.Fill>
+                                <RadialGradientBrush Center="0.5,0.62" GradientOrigin="0.5,0.62" RadiusX="0.5" RadiusY="0.52">
+                                    <GradientStop Color="#FFEA4335" Offset="0.0" />
+                                    <GradientStop Color="#88EA4335" Offset="0.45" />
+                                    <GradientStop Color="#00EA4335" Offset="1.0" />
+                                </RadialGradientBrush>
+                            </Ellipse.Fill>
+                            <Ellipse.RenderTransform>
+                                <TransformGroup>
+                                    <ScaleTransform x:Name="OrbRedScale" ScaleX="1" ScaleY="0.7" CenterX="160" CenterY="72" />
+                                    <TranslateTransform x:Name="OrbRedX" X="0" />
+                                </TransformGroup>
+                            </Ellipse.RenderTransform>
+                        </Ellipse>
+
+                        <Ellipse x:Name="VoiceOrbGold" Canvas.Left="320" Canvas.Top="-12" Width="340" Height="116" Opacity="0.76">
+                            <Ellipse.Fill>
+                                <RadialGradientBrush Center="0.5,0.62" GradientOrigin="0.5,0.62" RadiusX="0.5" RadiusY="0.52">
+                                    <GradientStop Color="#FFFBBC05" Offset="0.0" />
+                                    <GradientStop Color="#7734A853" Offset="0.52" />
+                                    <GradientStop Color="#0034A853" Offset="1.0" />
+                                </RadialGradientBrush>
+                            </Ellipse.Fill>
+                            <Ellipse.RenderTransform>
+                                <TransformGroup>
+                                    <ScaleTransform x:Name="OrbGoldScale" ScaleX="1" ScaleY="0.7" CenterX="170" CenterY="72" />
+                                    <TranslateTransform x:Name="OrbGoldX" X="0" />
+                                </TransformGroup>
+                            </Ellipse.RenderTransform>
+                        </Ellipse>
+
+                        <!-- Tapered luminous Pixel Assistant edge line along the bottom of the 54px bar -->
+                        <Rectangle x:Name="VoiceEdgeGlow"
+                                   Canvas.Left="20"
+                                   Canvas.Top="48.5"
+                                   Width="552"
+                                   Height="5.0"
+                                   RadiusX="2.5"
+                                   RadiusY="2.5"
+                                   RenderTransformOrigin="0.5,0.5">
+                            <Rectangle.Fill>
+                                <LinearGradientBrush StartPoint="0,0.5" EndPoint="1,0.5">
+                                    <GradientStop Color="#004285F4" Offset="0.00" />
+                                    <GradientStop Color="#FF4285F4" Offset="0.18" />
+                                    <GradientStop Color="#FFA142F4" Offset="0.38" />
+                                    <GradientStop Color="#FFEA4335" Offset="0.56" />
+                                    <GradientStop Color="#FFFBBC05" Offset="0.72" />
+                                    <GradientStop Color="#FF34A853" Offset="0.86" />
+                                    <GradientStop Color="#0034A853" Offset="1.00" />
+                                </LinearGradientBrush>
+                            </Rectangle.Fill>
+                            <Rectangle.Effect>
+                                <BlurEffect Radius="5" KernelType="Gaussian" />
+                            </Rectangle.Effect>
+                            <Rectangle.RenderTransform>
+                                <ScaleTransform x:Name="VoiceEdgeScale" ScaleX="0.65" ScaleY="1" />
+                            </Rectangle.RenderTransform>
+                        </Rectangle>
+                    </Canvas>
+
+                    <!-- Layer 3b: Sleek left-to-right light sweep played when launching an app (no text needed!) -->
+                    <Rectangle x:Name="LaunchSweepBar"
+                               Width="220"
+                               HorizontalAlignment="Left"
+                               VerticalAlignment="Stretch"
+                               IsHitTestVisible="False"
+                               Opacity="0">
+                        <Rectangle.Fill>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                <GradientStop Color="#005AC8FA" Offset="0.0" />
+                                <GradientStop Color="#555AC8FA" Offset="0.35" />
+                                <GradientStop Color="#CCFFFFFF" Offset="0.50" />
+                                <GradientStop Color="#550A84FF" Offset="0.68" />
+                                <GradientStop Color="#000A84FF" Offset="1.0" />
+                            </LinearGradientBrush>
+                        </Rectangle.Fill>
+                        <Rectangle.RenderTransform>
+                            <TransformGroup>
+                                <SkewTransform AngleX="-18" />
+                                <TranslateTransform x:Name="LaunchSweepX" X="-260" />
+                            </TransformGroup>
+                        </Rectangle.RenderTransform>
+                    </Rectangle>
+
+                    <!-- Layer 4: Outer Rim (COMPLETELY hidden unless PositionUnlocked is ON!) -->
+                    <Border x:Name="InnerGlassRim"
+                            CornerRadius="27"
+                            BorderThickness="0"
+                            Visibility="Collapsed"
+                            IsHitTestVisible="False" />
+
+                    <!-- Layer 5: Specular layers removed to eliminate unwanted white edge lines -->
+                    <Border x:Name="TopSpecular" Height="0" Visibility="Collapsed" IsHitTestVisible="False" />
+                    <Border x:Name="BottomRefraction" Height="0" Visibility="Collapsed" IsHitTestVisible="False" />
+
+                    <!-- Foreground Content -->
+                    <StackPanel>
+                        <!-- Search Pill Bar -->
+                        <Grid x:Name="SearchBarGrid"
+                              Height="54"
+                              Background="Transparent"
+                              MouseLeftButtonDown="SearchBar_MouseLeftButtonDown">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="52" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="84" />
+                            </Grid.ColumnDefinitions>
+
+                            <!-- Exact center tick drawn ONLY across the actual 54px bar while dragging! -->
+                            <Border x:Name="BarCenterTick"
+                                    Grid.Column="0" Grid.ColumnSpan="4"
+                                    Width="2"
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Stretch"
+                                    Margin="0,6,0,6"
+                                    CornerRadius="1"
+                                    Background="#DD0A84FF"
+                                    IsHitTestVisible="False"
+                                    Visibility="Collapsed">
+                                <Border.Effect>
+                                    <DropShadowEffect BlurRadius="8" ShadowDepth="0" Opacity="0.9" Color="#0A84FF" />
+                                </Border.Effect>
+                            </Border>
+
+                            <!-- Left: Clean Magnifying Glass optically aligned with "Suchen" -->
+                            <Viewbox Grid.Column="0"
+                                     Width="18" Height="18"
+                                     HorizontalAlignment="Center"
+                                     VerticalAlignment="Center"
+                                     Margin="5,1,0,0"
+                                     IsHitTestVisible="False">
+                                <Canvas Width="24" Height="24">
+                                    <Line X1="15.2" Y1="15.2" X2="20.6" Y2="20.6"
+                                          Stroke="{DynamicResource LensHandleBrush}"
+                                          StrokeThickness="2.2"
+                                          StrokeStartLineCap="Round"
+                                          StrokeEndLineCap="Round" />
+                                    <Ellipse Canvas.Left="3.2" Canvas.Top="3.2"
+                                             Width="13.4" Height="13.4"
+                                             Stroke="{DynamicResource LensCircleBrush}"
+                                             StrokeThickness="2.0" />
+                                </Canvas>
+                            </Viewbox>
+
+                            <!-- Center: Input + "Suchen" placeholder with FULL-HEIGHT hitbox -->
+                            <Grid Grid.Column="1" VerticalAlignment="Stretch" Margin="0,0,6,0" Background="Transparent" Cursor="IBeam">
+                                <TextBlock x:Name="PlaceholderText"
+                                           Text="Suchen"
+                                           FontSize="17.5"
+                                           FontWeight="Normal"
+                                           IsHitTestVisible="False"
+                                           VerticalAlignment="Center"
+                                           Margin="1,1,0,0" />
+                                <TextBox x:Name="QueryTextBox"
+                                         Background="Transparent"
+                                         BorderThickness="0"
+                                         FontSize="17.5"
+                                         FontWeight="Normal"
+                                         VerticalAlignment="Stretch"
+                                         VerticalContentAlignment="Center"
+                                         Padding="0"
+                                         Margin="0,1,0,0"
+                                         GotFocus="QueryTextBox_GotFocus"
+                                         TextChanged="QueryTextBox_TextChanged"
+                                         PreviewKeyDown="QueryTextBox_PreviewKeyDown" />
+                            </Grid>
+
+                            <!-- Right-Inner: Copied badge / Unlock indicator / Clear × -->
+                            <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,4,0">
+                                <Border x:Name="UnlockBadge"
+                                        Background="#330A84FF"
+                                        BorderBrush="#880A84FF"
+                                        BorderThickness="1"
+                                        CornerRadius="10"
+                                        Padding="8,2.5"
+                                        Margin="0,0,6,0"
+                                        Visibility="Collapsed"
+                                        IsHitTestVisible="False">
+                                    <TextBlock Text="Ziehen zum Verschieben" FontSize="10.5" FontWeight="SemiBold" Foreground="White" />
+                                </Border>
+
+                                <Border x:Name="TimerBadge"
+                                        Background="#44FF9F0A"
+                                        BorderBrush="#99FF9F0A"
+                                        BorderThickness="1"
+                                        CornerRadius="10"
+                                        Padding="8,2.5"
+                                        Margin="0,0,6,0"
+                                        Cursor="Hand"
+                                        Visibility="Collapsed"
+                                        ToolTip="Klicken, um den Timer zu stoppen"
+                                        MouseLeftButtonUp="TimerBadge_Click">
+                                    <TextBlock x:Name="TimerBadgeText" Text="⏱ 05:00" FontSize="11" FontWeight="SemiBold" Foreground="White" />
+                                </Border>
+
+                                <Border x:Name="LaunchBadge"
+                                        Background="#440A84FF"
+                                        BorderBrush="#990A84FF"
+                                        BorderThickness="1"
+                                        CornerRadius="10"
+                                        Padding="9,3"
+                                        Margin="0,0,6,0"
+                                        Visibility="Collapsed"
+                                        Opacity="0"
+                                        IsHitTestVisible="False"
+                                        RenderTransformOrigin="0.5,0.5">
+                                    <Border.RenderTransform>
+                                        <ScaleTransform x:Name="LaunchScale" ScaleX="0.88" ScaleY="0.88" />
+                                    </Border.RenderTransform>
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                        <Ellipse x:Name="LaunchDot" Width="6" Height="6" Fill="#5AC8FA" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                        <TextBlock x:Name="LaunchBadgeText" Text="Startet…" FontSize="11" FontWeight="SemiBold" Foreground="White" MaxWidth="160" TextTrimming="CharacterEllipsis" />
+                                    </StackPanel>
+                                </Border>
+
+                                <Border x:Name="CopiedBadge"
+                                        Background="#30D158"
+                                        CornerRadius="10"
+                                        Padding="8,3"
+                                        Margin="0,0,6,0"
+                                        Visibility="Collapsed"
+                                        Opacity="0"
+                                        RenderTransformOrigin="0.5,0.5">
+                                    <Border.RenderTransform>
+                                        <ScaleTransform x:Name="CopiedScale" ScaleX="0.85" ScaleY="0.85" />
+                                    </Border.RenderTransform>
+                                    <TextBlock Text="Kopiert ✓" FontSize="11" FontWeight="SemiBold" Foreground="White" />
+                                </Border>
+
+                                <Button x:Name="ClearButton"
+                                        Width="26" Height="26"
+                                        Cursor="Hand"
+                                        Visibility="Collapsed"
+                                        ToolTip="Löschen (Esc)"
+                                        Click="ClearButton_Click">
+                                    <Button.Template>
+                                        <ControlTemplate TargetType="{x:Type Button}">
+                                            <Border x:Name="Bd" Background="Transparent" CornerRadius="13">
+                                                <Path Data="M 1 1 L 8 8 M 8 1 L 1 8"
+                                                      Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                                      StrokeThickness="1.6"
+                                                      StrokeStartLineCap="Round"
+                                                      StrokeEndLineCap="Round"
+                                                      Width="8.5" Height="8.5"
+                                                      Stretch="Uniform"
+                                                      HorizontalAlignment="Center"
+                                                      VerticalAlignment="Center" />
+                                            </Border>
+                                            <ControlTemplate.Triggers>
+                                                <Trigger Property="IsMouseOver" Value="True">
+                                                    <Setter TargetName="Bd" Property="Background" Value="{DynamicResource ResultHoverBrush}" />
+                                                </Trigger>
+                                            </ControlTemplate.Triggers>
+                                        </ControlTemplate>
+                                    </Button.Template>
+                                </Button>
+                            </StackPanel>
+
+                            <!-- Right: Crisp Pixel-Perfect Fluent Icons (Microphone + Settings Gear) -->
+                            <StackPanel Grid.Column="3" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,10,0">
+                                <!-- Live Voice Input Microphone (Segoe Fluent Icons &#xE720;) -->
+                                <Grid Margin="0,0,6,0">
+                                    <Ellipse x:Name="MicPulseRing"
+                                             Width="34" Height="34"
+                                             Stroke="#EF4444"
+                                             StrokeThickness="2.0"
+                                             Opacity="0"
+                                             IsHitTestVisible="False"
+                                             RenderTransformOrigin="0.5,0.5">
+                                        <Ellipse.RenderTransform>
+                                            <ScaleTransform x:Name="MicPulseScale" ScaleX="1" ScaleY="1" />
+                                        </Ellipse.RenderTransform>
+                                    </Ellipse>
+                                    <Button x:Name="MicButton"
+                                            Width="34" Height="34"
+                                            Cursor="Hand"
+                                            ToolTip="Spracheingabe starten/stoppen"
+                                            Click="MicButton_Click">
+                                        <Button.Template>
+                                            <ControlTemplate TargetType="{x:Type Button}">
+                                                <Border x:Name="Bd"
+                                                        Background="#28FFFFFF"
+                                                        BorderBrush="#38FFFFFF"
+                                                        BorderThickness="0.9"
+                                                        CornerRadius="17">
+                                                    <TextBlock Text="&#xE720;"
+                                                               FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
+                                                               FontSize="15"
+                                                               Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                                               HorizontalAlignment="Center"
+                                                               VerticalAlignment="Center" />
+                                                </Border>
+                                                <ControlTemplate.Triggers>
+                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                        <Setter TargetName="Bd" Property="Background" Value="#48FFFFFF" />
+                                                    </Trigger>
+                                                </ControlTemplate.Triggers>
+                                            </ControlTemplate>
+                                        </Button.Template>
+                                    </Button>
+                                </Grid>
+
+                                <!-- Settings Gear (Segoe Fluent Icons &#xE713; — mathematically centered & razor sharp!) -->
+                                <Button x:Name="SettingsButton"
+                                        Width="34" Height="34"
+                                        Cursor="Hand"
+                                        ToolTip="SearchFlow-Einstellungen"
+                                        Click="SettingsButton_Click">
+                                    <Button.Template>
+                                        <ControlTemplate TargetType="{x:Type Button}">
+                                            <Border x:Name="Bd"
+                                                    Background="#28FFFFFF"
+                                                    BorderBrush="#38FFFFFF"
+                                                    BorderThickness="0.9"
+                                                    CornerRadius="17">
+                                                <TextBlock Text="&#xE713;"
+                                                           FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
+                                                           FontSize="15.5"
+                                                           Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                                           HorizontalAlignment="Center"
+                                                           VerticalAlignment="Center"
+                                                           RenderTransformOrigin="0.5,0.5">
+                                                    <TextBlock.RenderTransform>
+                                                        <RotateTransform x:Name="GearSpin" Angle="0" />
+                                                    </TextBlock.RenderTransform>
+                                                </TextBlock>
+                                            </Border>
+                                            <ControlTemplate.Triggers>
+                                                <Trigger Property="IsMouseOver" Value="True">
+                                                    <Setter TargetName="Bd" Property="Background" Value="#48FFFFFF" />
+                                                </Trigger>
+                                            </ControlTemplate.Triggers>
+                                        </ControlTemplate>
+                                    </Button.Template>
+                                </Button>
+                            </StackPanel>
+                        </Grid>
+
+                        <!-- Smoothly Expanding Results Panel (LayoutTransform smoothly morphs pill height!) -->
+                        <StackPanel x:Name="ResultsContainer" Visibility="Collapsed" Opacity="0" RenderTransformOrigin="0.5,0">
+                            <StackPanel.LayoutTransform>
+                                <ScaleTransform x:Name="ResultsLayoutScale" ScaleX="1" ScaleY="0" />
+                            </StackPanel.LayoutTransform>
+                            <StackPanel.RenderTransform>
+                                <TranslateTransform x:Name="ResultsSlide" Y="-6" />
+                            </StackPanel.RenderTransform>
+                            <Rectangle x:Name="DividerLine" Height="1" Margin="18,0" />
+
+                            <ListBox x:Name="ResultsListBox"
+                                     Background="Transparent"
+                                     BorderThickness="0"
+                                     MaxHeight="340"
+                                     Margin="8,6,8,6"
+                                     ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                     SelectionChanged="ResultsListBox_SelectionChanged"
+                                     PreviewMouseLeftButtonDown="ResultsListBox_PreviewMouseLeftButtonDown"
+                                     PreviewMouseMove="ResultsListBox_PreviewMouseMove"
+                                     PreviewMouseLeftButtonUp="ResultsListBox_PreviewMouseLeftButtonUp"
+                                     PreviewMouseRightButtonUp="ResultsListBox_PreviewMouseRightButtonUp">
+                                <ListBox.ItemContainerStyle>
+                                    <Style TargetType="{x:Type ListBoxItem}">
+                                        <Setter Property="Margin" Value="0,1.5" />
+                                        <Setter Property="Padding" Value="10,8" />
+                                        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                                        <Setter Property="Cursor" Value="Hand" />
+                                        <Setter Property="Template">
+                                            <Setter.Value>
+                                                <ControlTemplate TargetType="{x:Type ListBoxItem}">
+                                                    <Border x:Name="Row"
+                                                            Background="Transparent"
+                                                            CornerRadius="12"
+                                                            Padding="{TemplateBinding Padding}">
+                                                        <ContentPresenter />
+                                                    </Border>
+                                                    <ControlTemplate.Triggers>
+                                                        <Trigger Property="IsMouseOver" Value="True">
+                                                            <Setter TargetName="Row" Property="Background" Value="{DynamicResource ResultHoverBrush}" />
+                                                        </Trigger>
+                                                        <Trigger Property="IsSelected" Value="True">
+                                                            <Setter TargetName="Row" Property="Background" Value="{DynamicResource ResultSelectedBrush}" />
+                                                        </Trigger>
+                                                    </ControlTemplate.Triggers>
+                                                </ControlTemplate>
+                                            </Setter.Value>
+                                        </Setter>
+                                    </Style>
+                                </ListBox.ItemContainerStyle>
+
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="40" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+
+                                            <Border Grid.Column="0"
+                                                    Width="32" Height="32"
+                                                    CornerRadius="8"
+                                                    Background="{DynamicResource IconBgBrush}"
+                                                    HorizontalAlignment="Left"
+                                                    VerticalAlignment="Center">
+                                                <Grid>
+                                                    <TextBlock Text="{Binding Glyph}"
+                                                               FontSize="14.5"
+                                                               FontWeight="SemiBold"
+                                                               Foreground="{DynamicResource BarTextBrush}"
+                                                               HorizontalAlignment="Center"
+                                                               VerticalAlignment="Center" />
+                                                    <Image Source="{Binding Icon}"
+                                                           Width="24" Height="24"
+                                                           RenderOptions.BitmapScalingMode="HighQuality" />
+                                                </Grid>
+                                            </Border>
+
+                                            <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="4,0,10,0">
+                                                <TextBlock Text="{Binding Title}"
+                                                           FontSize="14"
+                                                           FontWeight="Medium"
+                                                           Foreground="{DynamicResource BarTextBrush}"
+                                                           TextTrimming="CharacterEllipsis" />
+                                                <TextBlock Text="{Binding Subtitle}"
+                                                           FontSize="11.5"
+                                                           Foreground="{DynamicResource BarMutedBrush}"
+                                                           TextTrimming="CharacterEllipsis"
+                                                           Margin="0,1,0,0" />
+                                            </StackPanel>
+
+                                            <Border Grid.Column="2"
+                                                    Background="{DynamicResource BadgeBgBrush}"
+                                                    CornerRadius="7"
+                                                    Padding="8,3"
+                                                    VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding Badge}"
+                                                           FontSize="10.5"
+                                                           FontWeight="SemiBold"
+                                                           Foreground="{DynamicResource BarMutedBrush}" />
+                                            </Border>
+                                        </Grid>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+
+                            <!-- Compact Live Preview Card (images, text files, clipboard entries, notes) -->
+                            <Border x:Name="PreviewPanel"
+                                    Margin="12,0,12,8"
+                                    Padding="10,8"
+                                    CornerRadius="12"
+                                    Background="#22FFFFFF"
+                                    BorderBrush="#22FFFFFF"
+                                    BorderThickness="0.8"
+                                    Visibility="Collapsed">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <Border x:Name="PreviewImageWrap"
+                                            Grid.Column="0"
+                                            Width="88" Height="56"
+                                            CornerRadius="8"
+                                            ClipToBounds="True"
+                                            Margin="0,0,10,0"
+                                            Visibility="Collapsed">
+                                        <Image x:Name="PreviewImage" Stretch="UniformToFill" RenderOptions.BitmapScalingMode="HighQuality" />
+                                    </Border>
+                                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                        <TextBlock x:Name="PreviewMetaText"
+                                                   FontSize="10.5"
+                                                   FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource BarMutedBrush}"
+                                                   Margin="0,0,0,2" />
+                                        <TextBlock x:Name="PreviewContentText"
+                                                   FontSize="11.5"
+                                                   Foreground="{DynamicResource BarTextBrush}"
+                                                   TextWrapping="Wrap"
+                                                   MaxHeight="52"
+                                                   TextTrimming="CharacterEllipsis" />
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+
+                            <Grid Margin="18,0,18,11">
+                                <TextBlock x:Name="FooterHintText"
+                                           Text="↵ Öffnen  •  /clip  •  /timer  •  /note  •  /sc  •  /google  •  /yt"
+                                           FontSize="10.5" />
+                            </Grid>
+                        </StackPanel>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- ==================== INLINE SETTINGS POPOVER (exact same Liquid Glass as the bar!) ==================== -->
+            <Border x:Name="SettingsPopoverShell"
+                    Width="368"
+                    HorizontalAlignment="Right"
+                    Margin="0,10,0,0"
+                    CornerRadius="22"
+                    Padding="0"
+                    Visibility="Collapsed"
+                    Opacity="0"
+                    RenderTransformOrigin="0.91,0">
+                <Border.RenderTransform>
+                    <TransformGroup>
+                        <ScaleTransform x:Name="PopoverScale" ScaleX="0.90" ScaleY="0.90" />
+                        <TranslateTransform x:Name="PopoverSlide" Y="-10" />
+                    </TransformGroup>
+                </Border.RenderTransform>
+                <Border.Effect>
+                    <DropShadowEffect x:Name="PopoverShadow" BlurRadius="34" ShadowDepth="10" Direction="270" Opacity="0.46" Color="#000000" />
+                </Border.Effect>
+
+                <Grid x:Name="PopoverBody" ClipToBounds="True">
+                    <!-- Popover's own live Liquid Glass wallpaper backdrop inside zero-size Canvas (NEVER stretches during tab height morph!) -->
+                    <Canvas IsHitTestVisible="False" ClipToBounds="False">
+                        <Rectangle x:Name="PopoverBlurRect" Canvas.Left="-40" Canvas.Top="-40" Width="450" Height="640">
+                            <Rectangle.Effect>
+                                <BlurEffect x:Name="PopoverBlurEffect" Radius="28" KernelType="Gaussian" RenderingBias="Quality" />
+                            </Rectangle.Effect>
+                        </Rectangle>
+                    </Canvas>
+                    <Border x:Name="PopoverTintLayer" IsHitTestVisible="False" />
+
+                    <!-- Clean Tabbed Popover Layout (zero endless scrolling!) -->
+                    <StackPanel Margin="14,13,14,13">
+                        <!-- Header -->
+                        <Grid Margin="2,0,2,10">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBlock Text="SearchFlow" FontSize="14.5" FontWeight="SemiBold" Foreground="{DynamicResource BarTextBrush}" />
+                                <TextBlock Text="  Einstellungen" FontSize="13" Foreground="{DynamicResource BarMutedBrush}" VerticalAlignment="Bottom" Margin="0,0,0,0.5" />
+                            </StackPanel>
+                            <Button Content="Fertig" Style="{StaticResource GlassButton}" Padding="11,4" FontSize="11" HorizontalAlignment="Right" Click="ClosePopover_Click" />
+                        </Grid>
+
+                        <!-- 3-Tab Segmented Control with smoothly sliding glass pill! -->
+                        <Border Background="#1E000000" BorderBrush="#22FFFFFF" BorderThickness="0.8" CornerRadius="10" Padding="3" Margin="0,0,0,11">
+                            <Grid x:Name="TabBarGrid">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <!-- Sliding active-tab indicator pill (glides + liquid stretches mid-flight!) -->
+                                <Border x:Name="TabIndicator"
+                                        Grid.Column="0"
+                                        Background="#3CFFFFFF"
+                                        BorderBrush="#42FFFFFF"
+                                        BorderThickness="0.8"
+                                        CornerRadius="8"
+                                        RenderTransformOrigin="0.5,0.5"
+                                        IsHitTestVisible="False">
+                                    <Border.RenderTransform>
+                                        <TransformGroup>
+                                            <ScaleTransform x:Name="TabIndicatorScale" ScaleX="1" ScaleY="1" />
+                                            <TranslateTransform x:Name="TabIndicatorX" X="0" />
+                                        </TransformGroup>
+                                    </Border.RenderTransform>
+                                </Border>
+                                <RadioButton x:Name="TabDesignRadio" Grid.Column="0" Style="{StaticResource GlassTabRadio}" GroupName="SettingsTab" Content="Design" IsChecked="True" Checked="SettingsTab_Changed" />
+                                <RadioButton x:Name="TabSearchRadio" Grid.Column="1" Style="{StaticResource GlassTabRadio}" GroupName="SettingsTab" Content="Suche" Checked="SettingsTab_Changed" />
+                                <RadioButton x:Name="TabSystemRadio" Grid.Column="2" Style="{StaticResource GlassTabRadio}" GroupName="SettingsTab" Content="System" Checked="SettingsTab_Changed" />
+                            </Grid>
+                        </Border>
+
+                        <!-- Smoothly height-morphing, cross-sliding tab viewport! -->
+                        <Grid x:Name="TabContentHost" ClipToBounds="True">
+                        <!-- TAB 1: DESIGN & POSITION -->
+                        <StackPanel x:Name="TabDesignPanel" VerticalAlignment="Top" RenderTransformOrigin="0.5,0.5">
+                            <StackPanel.RenderTransform>
+                                <TransformGroup>
+                                    <ScaleTransform x:Name="TabDesignScale" ScaleX="1" ScaleY="1" />
+                                    <TranslateTransform x:Name="TabDesignSlide" X="0" />
+                                </TransformGroup>
+                            </StackPanel.RenderTransform>
+                            <Border Style="{StaticResource GlassSectionCard}">
+                                <StackPanel>
+                                    <TextBlock Text="GLAS-STIL" FontSize="9.5" FontWeight="SemiBold" Foreground="{DynamicResource BarMutedBrush}" Margin="1,0,0,7" />
+                                    <Grid Margin="0,0,0,10">
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto" />
+                                            <RowDefinition Height="6" />
+                                            <RowDefinition Height="Auto" />
+                                        </Grid.RowDefinitions>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="6" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <RadioButton x:Name="ThemeLiquidRadio" Grid.Row="0" Grid.Column="0" Style="{StaticResource GlassChipRadio}" GroupName="GlassTheme" Content="Liquid Glass" Checked="ThemeRadio_Changed" />
+                                        <RadioButton x:Name="ThemeFrostedDarkRadio" Grid.Row="0" Grid.Column="2" Style="{StaticResource GlassChipRadio}" GroupName="GlassTheme" Content="Frosted Dark" Checked="ThemeRadio_Changed" />
+                                        <RadioButton x:Name="ThemeLightRadio" Grid.Row="2" Grid.Column="0" Style="{StaticResource GlassChipRadio}" GroupName="GlassTheme" Content="Light Glass" Checked="ThemeRadio_Changed" />
+                                        <RadioButton x:Name="ThemeAcrylicRadio" Grid.Row="2" Grid.Column="2" Style="{StaticResource GlassChipRadio}" GroupName="GlassTheme" Content="Win11 Acrylic" Checked="ThemeRadio_Changed" />
+                                    </Grid>
+
+                                    <Grid>
+                                        <TextBlock Text="Blur-Stärke" FontSize="11.5" Foreground="{DynamicResource BarTextBrush}" />
+                                        <TextBlock x:Name="BlurValText" Text="22" FontSize="11" Foreground="{DynamicResource BarMutedBrush}" HorizontalAlignment="Right" />
+                                    </Grid>
+                                    <Slider x:Name="BlurSlider" Style="{StaticResource GlassSlider}" Minimum="4" Maximum="44" Margin="0,1,0,6" ValueChanged="GlassSlider_ValueChanged" />
+
+                                    <Grid>
+                                        <TextBlock Text="Glas-Tönung" FontSize="11.5" Foreground="{DynamicResource BarTextBrush}" />
+                                        <TextBlock x:Name="OpacityValText" Text="22 %" FontSize="11" Foreground="{DynamicResource BarMutedBrush}" HorizontalAlignment="Right" />
+                                    </Grid>
+                                    <Slider x:Name="OpacitySlider" Style="{StaticResource GlassSlider}" Minimum="0.06" Maximum="0.88" Margin="0,1,0,6" ValueChanged="GlassSlider_ValueChanged" />
+
+                                    <Grid>
+                                        <TextBlock Text="Rand-Weichheit" FontSize="11.5" Foreground="{DynamicResource BarTextBrush}" />
+                                        <TextBlock x:Name="RefractionValText" Text="0 %" FontSize="11" Foreground="{DynamicResource BarMutedBrush}" HorizontalAlignment="Right" />
+                                    </Grid>
+                                    <Slider x:Name="RefractionSlider" Style="{StaticResource GlassSlider}" Minimum="0" Maximum="1" Margin="0,1,0,0" ValueChanged="GlassSlider_ValueChanged" />
+                                </StackPanel>
+                            </Border>
+
+                            <Border Style="{StaticResource GlassSectionCard}" Margin="0">
+                                <StackPanel>
+                                    <TextBlock Text="MODUS &amp; POSITION" FontSize="9.5" FontWeight="SemiBold" Foreground="{DynamicResource BarMutedBrush}" Margin="1,0,0,7" />
+                                    <Grid Margin="0,0,0,9">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="6" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <RadioButton x:Name="WidgetModeRadio" Grid.Column="0" Style="{StaticResource GlassChipRadio}" GroupName="SearchMode" Content="Desktop-Widget" Checked="ModeRadio_Changed" />
+                                        <RadioButton x:Name="SpotlightModeRadio" Grid.Column="2" Style="{StaticResource GlassChipRadio}" GroupName="SearchMode" Content="Spotlight-Popup" Checked="ModeRadio_Changed" />
+                                    </Grid>
+
+                                    <CheckBox x:Name="IncludeIconsToggle" Style="{StaticResource GlassToggle}" Content="Desktop-Icons durchscheinen" Margin="0,0,0,7" Checked="IncludeIconsToggle_Changed" Unchecked="IncludeIconsToggle_Changed" />
+                                    <CheckBox x:Name="UnlockPosToggle" Style="{StaticResource GlassToggle}" Content="Position entsperren (ziehen)" Margin="0,0,0,7" Checked="Toggle_Changed" Unchecked="Toggle_Changed" />
+                                    <CheckBox x:Name="AlwaysOnTopToggle" Style="{StaticResource GlassToggle}" Content="Immer im Vordergrund" Margin="0,0,0,9" Checked="Toggle_Changed" Unchecked="Toggle_Changed" />
+
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="6" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <Button Grid.Column="0" Content="Zentrieren" Style="{StaticResource GlassButton}" Click="CenterWidget_Click" />
+                                        <Button Grid.Column="2" Content="Wallpaper neu" Style="{StaticResource GlassButton}" Click="ReloadWallpaper_Click" />
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+
+                        <!-- TAB 2: SUCHE & FEATURES -->
+                        <StackPanel x:Name="TabSearchPanel" VerticalAlignment="Top" Visibility="Collapsed" RenderTransformOrigin="0.5,0.5">
+                            <StackPanel.RenderTransform>
+                                <TransformGroup>
+                                    <ScaleTransform x:Name="TabSearchScale" ScaleX="1" ScaleY="1" />
+                                    <TranslateTransform x:Name="TabSearchSlide" X="0" />
+                                </TransformGroup>
+                            </StackPanel.RenderTransform>
+                            <Border Style="{StaticResource GlassSectionCard}">
+                                <StackPanel>
+                                    <TextBlock Text="SUCHQUELLEN" FontSize="9.5" FontWeight="SemiBold" Foreground="{DynamicResource BarMutedBrush}" Margin="1,0,0,8" />
+                                    <CheckBox x:Name="AppsToggle" Style="{StaticResource GlassToggle}" Content="Apps &amp; Programme" Margin="0,0,0,7" Checked="Toggle_Changed" Unchecked="Toggle_Changed" />
+                                    <CheckBox x:Name="FilesToggle" Style="{StaticResource GlassToggle}" Content="Dateien &amp; Ordner" Margin="0,0,0,7" Checked="Toggle_Changed" Unchecked="Toggle_Changed" />
+                                    <CheckBox x:Name="WholePcToggle" Style="{StaticResource GlassToggle}" Content="Gesamten PC (C:\, D:\)" Margin="0,0,0,7" Checked="WholePcToggle_Changed" Unchecked="WholePcToggle_Changed" />
+                                    <CheckBox x:Name="CalcToggle" Style="{StaticResource GlassToggle}" Content="Rechner &amp; Einheiten" Margin="0,0,0,7" Checked="Toggle_Changed" Unchecked="Toggle_Changed" />
+                                    <CheckBox x:Name="DisplayFlowToggle" Style="{StaticResource GlassToggle}" Content="DisplayFlow-Profile" Margin="0,0,0,7" Checked="Toggle_Changed" Unchecked="Toggle_Changed" />
+                                    <CheckBox x:Name="CmdToggle" Style="{StaticResource GlassToggle}" Content="System-Befehle" Margin="0" Checked="Toggle_Changed" Unchecked="Toggle_Changed" />
+                                </StackPanel>
+                            </Border>
+
+                            <Border Style="{StaticResource GlassSectionCard}" Margin="0">
+                                <StackPanel>
+                                    <TextBlock Text="EXTRAS &amp; VORSCHAU" FontSize="9.5" FontWeight="SemiBold" Foreground="{DynamicResource BarMutedBrush}" Margin="1,0,0,8" />
+                                    <CheckBox x:Name="ClipboardToggle" Style="{StaticResource GlassToggle}" Content="Clipboard-Verlauf (/clip)" Margin="0,0,0,7" Checked="Toggle_Changed" Unchecked="Toggle_Changed" />
+                                    <CheckBox x:Name="NotesTimerToggle" Style="{StaticResource GlassToggle}" Content="Notizen &amp; Timer (/note, /timer)" Margin="0,0,0,7" Checked="Toggle_Changed" Unchecked="Toggle_Changed" />
+                                    <CheckBox x:Name="ShortcutsToggle" Style="{StaticResource GlassToggle}" Content="Eigene Shortcuts (/sc)" Margin="0,0,0,7" Checked="Toggle_Changed" Unchecked="Toggle_Changed" />
+                                    <CheckBox x:Name="LivePreviewToggle" Style="{StaticResource GlassToggle}" Content="Live-Vorschau für Dateien" Margin="0,0,0,7" Checked="Toggle_Changed" Unchecked="Toggle_Changed" />
+                                    <CheckBox x:Name="InterestFeedToggle" Style="{StaticResource GlassToggle}" Content="Vorschläge bei leerer Bar" Margin="0,0,0,9" Checked="Toggle_Changed" Unchecked="Toggle_Changed" />
+                                    <TextBlock Text="SPRACHERKENNUNG" FontSize="9.5" FontWeight="SemiBold" Foreground="{DynamicResource BarMutedBrush}" Margin="1,2,0,6" />
+                                    <ComboBox x:Name="SpeechEngineCombo"
+                                              Style="{StaticResource GlassComboBox}"
+                                              Margin="0,0,0,9"
+                                              SelectionChanged="SpeechEngineCombo_Changed">
+                                        <ComboBoxItem Tag="whisper:base" Content="Faster-Whisper Base (Schnell)" />
+                                        <ComboBoxItem Tag="whisper:small" Content="Faster-Whisper Small (Genau)" />
+                                        <ComboBoxItem Tag="whisper:tiny" Content="Faster-Whisper Tiny (Ultra-schnell)" />
+                                        <ComboBoxItem Tag="speech8" Content="Speech 8.0 (Live-Streaming)" />
+                                    </ComboBox>
+                                    <Button Content="Shortcuts-Datei öffnen" Style="{StaticResource GlassButton}" HorizontalAlignment="Stretch" Click="OpenShortcuts_Click" />
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+
+                        <!-- TAB 3: SYSTEM & INDEX -->
+                        <StackPanel x:Name="TabSystemPanel" VerticalAlignment="Top" Visibility="Collapsed" RenderTransformOrigin="0.5,0.5">
+                            <StackPanel.RenderTransform>
+                                <TransformGroup>
+                                    <ScaleTransform x:Name="TabSystemScale" ScaleX="1" ScaleY="1" />
+                                    <TranslateTransform x:Name="TabSystemSlide" X="0" />
+                                </TransformGroup>
+                            </StackPanel.RenderTransform>
+                            <Border Style="{StaticResource GlassSectionCard}">
+                                <StackPanel>
+                                    <TextBlock Text="GLOBALER HOTKEY" FontSize="9.5" FontWeight="SemiBold" Foreground="{DynamicResource BarMutedBrush}" Margin="1,0,0,7" />
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="6" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBox x:Name="HotkeyBox"
+                                                 Grid.Column="0"
+                                                 Style="{StaticResource GlassTextBox}"
+                                                 IsReadOnly="True"
+                                                 Cursor="Hand"
+                                                 GotFocus="HotkeyBox_GotFocus"
+                                                 LostFocus="HotkeyBox_LostFocus"
+                                                 PreviewKeyDown="HotkeyBox_PreviewKeyDown" />
+                                        <Button Grid.Column="2" Content="Reset" Style="{StaticResource GlassButton}" Padding="10,5" Click="ResetHotkey_Click" />
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Style="{StaticResource GlassSectionCard}">
+                                <StackPanel>
+                                    <TextBlock Text="SUCH-INDEX" FontSize="9.5" FontWeight="SemiBold" Foreground="{DynamicResource BarMutedBrush}" Margin="1,0,0,6" />
+                                    <TextBlock x:Name="IndexStatsText" FontSize="11.5" Foreground="{DynamicResource BarTextBrush}" Margin="1,0,0,9" />
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="6" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <Button Grid.Column="0" Content="Index neu" Style="{StaticResource GlassButton}" Click="Reindex_Click" />
+                                        <Button Grid.Column="2" Content="Ordner +" Style="{StaticResource GlassButton}" Click="AddFolder_Click" />
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Style="{StaticResource GlassSectionCard}" Margin="0">
+                                <StackPanel>
+                                    <CheckBox x:Name="AutostartToggle" Style="{StaticResource GlassToggle}" Content="Mit Windows starten" Margin="0,0,0,10" Checked="Autostart_Changed" Unchecked="Autostart_Changed" />
+                                    <Button Content="SearchFlow beenden" Style="{StaticResource GlassDangerButton}" HorizontalAlignment="Stretch" Click="ExitApp_Click" />
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                        </Grid>
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </StackPanel>
+    </Grid>
+</Window>

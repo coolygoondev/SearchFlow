@@ -1,0 +1,17 @@
+name: Feature request
+description: Suggest a new feature or improvement for SearchFlow
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: Describe your idea
+      description: What problem does it solve or how would it feel to use?
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Additional context (optional)
+      description: Mockups, links, or similar tools for inspiration.

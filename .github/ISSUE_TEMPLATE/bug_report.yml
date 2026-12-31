@@ -1,0 +1,32 @@
+name: Bug report
+description: Report a bug or crash in SearchFlow
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: A clear description of the bug.
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Press Alt + Space
+        2. Type '...'
+        3. ...
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Windows version & monitor setup
+      placeholder: "e.g. Windows 11 24H2, 2x 1440p monitors"
+  - type: textarea
+    id: verify
+    attributes:
+      label: Output of `--verify=report.txt` (optional)
+      render: text
