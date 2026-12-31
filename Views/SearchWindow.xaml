@@ -569,7 +569,7 @@
                                     </Grid.ColumnDefinitions>
                                     <Border x:Name="PreviewImageWrap"
                                             Grid.Column="0"
-                                            Width="88" Height="56"
+                                            Width="104" Height="64"
                                             CornerRadius="8"
                                             ClipToBounds="True"
                                             Margin="0,0,10,0"
@@ -640,9 +640,9 @@
                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                 <TextBlock FontFamily="Segoe Fluent Icons" Text="&#xE713;" FontSize="14" Foreground="{DynamicResource BarMutedBrush}" VerticalAlignment="Center" Margin="0,1,7,0" />
                                 <TextBlock Text="SearchFlow" FontSize="14.5" FontWeight="SemiBold" Foreground="{DynamicResource BarTextBrush}" VerticalAlignment="Center" />
-                                <TextBlock Text="  Einstellungen" FontSize="13" Foreground="{DynamicResource BarMutedBrush}" VerticalAlignment="Center" Margin="0,0.5,0,0" />
+                                <TextBlock x:Name="SettingsTitleText" Text="  Einstellungen" FontSize="13" Foreground="{DynamicResource BarMutedBrush}" VerticalAlignment="Center" Margin="0,0.5,0,0" />
                             </StackPanel>
-                            <Button Content="Fertig" Style="{StaticResource GlassButton}" Padding="12,4.5" FontSize="11" HorizontalAlignment="Right" Click="ClosePopover_Click" />
+                            <Button x:Name="DoneButton" Content="Fertig" Style="{StaticResource GlassButton}" Padding="12,4.5" FontSize="11" HorizontalAlignment="Right" Click="ClosePopover_Click" />
                         </Grid>
 
                         <!-- Prominent Quick-Action: Move / Lock Bar (immediately visible on EVERY tab!) -->
@@ -758,7 +758,7 @@
                             </StackPanel.RenderTransform>
                             <Border Style="{StaticResource GlassSectionCard}">
                                 <StackPanel>
-                                    <TextBlock Text="GLAS-STIL" FontSize="9.5" FontWeight="SemiBold" Foreground="{DynamicResource BarMutedBrush}" Margin="1,0,0,7" />
+                                    <TextBlock x:Name="SecGlassStyleText" Text="GLAS-STIL" FontSize="9.5" FontWeight="SemiBold" Foreground="{DynamicResource BarMutedBrush}" Margin="1,0,0,7" />
                                     <Grid Margin="0,0,0,11">
                                         <Grid.RowDefinitions>
                                             <RowDefinition Height="Auto" />
@@ -777,7 +777,7 @@
                                     </Grid>
 
                                     <Grid>
-                                        <TextBlock Text="Blur-Stärke" FontSize="11.5" Foreground="{DynamicResource BarTextBrush}" VerticalAlignment="Center" />
+                                        <TextBlock x:Name="BlurLabelText" Text="Blur-Stärke" FontSize="11.5" Foreground="{DynamicResource BarTextBrush}" VerticalAlignment="Center" />
                                         <Border Background="#20FFFFFF" CornerRadius="6" Padding="6,1.5" HorizontalAlignment="Right">
                                             <TextBlock x:Name="BlurValText" Text="22 px" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource BarTextBrush}" />
                                         </Border>
@@ -785,7 +785,7 @@
                                     <Slider x:Name="BlurSlider" Style="{StaticResource GlassSlider}" Minimum="4" Maximum="44" Margin="0,2,0,7" ValueChanged="GlassSlider_ValueChanged" />
 
                                     <Grid>
-                                        <TextBlock Text="Glas-Tönung" FontSize="11.5" Foreground="{DynamicResource BarTextBrush}" VerticalAlignment="Center" />
+                                        <TextBlock x:Name="OpacityLabelText" Text="Glas-Tönung" FontSize="11.5" Foreground="{DynamicResource BarTextBrush}" VerticalAlignment="Center" />
                                         <Border Background="#20FFFFFF" CornerRadius="6" Padding="6,1.5" HorizontalAlignment="Right">
                                             <TextBlock x:Name="OpacityValText" Text="22 %" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource BarTextBrush}" />
                                         </Border>
@@ -793,18 +793,31 @@
                                     <Slider x:Name="OpacitySlider" Style="{StaticResource GlassSlider}" Minimum="0.06" Maximum="0.88" Margin="0,2,0,7" ValueChanged="GlassSlider_ValueChanged" />
 
                                     <Grid>
-                                        <TextBlock Text="Rand-Weichheit" FontSize="11.5" Foreground="{DynamicResource BarTextBrush}" VerticalAlignment="Center" />
+                                        <TextBlock x:Name="RefractionLabelText" Text="Rand-Weichheit" FontSize="11.5" Foreground="{DynamicResource BarTextBrush}" VerticalAlignment="Center" />
                                         <Border Background="#20FFFFFF" CornerRadius="6" Padding="6,1.5" HorizontalAlignment="Right">
                                             <TextBlock x:Name="RefractionValText" Text="0 %" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource BarTextBrush}" />
                                         </Border>
                                     </Grid>
-                                    <Slider x:Name="RefractionSlider" Style="{StaticResource GlassSlider}" Minimum="0" Maximum="1" Margin="0,2,0,0" ValueChanged="GlassSlider_ValueChanged" />
+                                    <Slider x:Name="RefractionSlider" Style="{StaticResource GlassSlider}" Minimum="0" Maximum="1" Margin="0,2,0,9" ValueChanged="GlassSlider_ValueChanged" />
+
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="5" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="5" />
+                                            <ColumnDefinition Width="1.25*" />
+                                        </Grid.ColumnDefinitions>
+                                        <Button x:Name="ExportThemeBtn" Grid.Column="0" Content="Export" Style="{StaticResource GlassButton}" Padding="6,4.5" FontSize="10.5" Click="ExportTheme_Click" />
+                                        <Button x:Name="ImportThemeBtn" Grid.Column="2" Content="Import" Style="{StaticResource GlassButton}" Padding="6,4.5" FontSize="10.5" Click="ImportTheme_Click" />
+                                        <Button x:Name="CopyThemeCodeBtn" Grid.Column="4" Content="Code kopieren" Style="{StaticResource GlassButton}" Padding="6,4.5" FontSize="10.5" Click="CopyThemeCode_Click" />
+                                    </Grid>
                                 </StackPanel>
                             </Border>
 
                             <Border Style="{StaticResource GlassSectionCard}" Margin="0">
                                 <StackPanel>
-                                    <TextBlock Text="MODUS &amp; HINTERGRUND" FontSize="9.5" FontWeight="SemiBold" Foreground="{DynamicResource BarMutedBrush}" Margin="1,0,0,7" />
+                                    <TextBlock x:Name="SecModeBgText" Text="MODUS &amp; HINTERGRUND" FontSize="9.5" FontWeight="SemiBold" Foreground="{DynamicResource BarMutedBrush}" Margin="1,0,0,7" />
                                     <Grid Margin="0,0,0,10">
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="*" />
@@ -824,8 +837,8 @@
                                             <ColumnDefinition Width="6" />
                                             <ColumnDefinition Width="*" />
                                         </Grid.ColumnDefinitions>
-                                        <Button Grid.Column="0" Content="Zentrieren" Style="{StaticResource GlassButton}" Click="CenterWidget_Click" />
-                                        <Button Grid.Column="2" Content="Wallpaper neu" Style="{StaticResource GlassButton}" Click="ReloadWallpaper_Click" />
+                                        <Button x:Name="CenterBtn" Grid.Column="0" Content="Zentrieren" Style="{StaticResource GlassButton}" Click="CenterWidget_Click" />
+                                        <Button x:Name="ReloadWpBtn" Grid.Column="2" Content="Wallpaper neu" Style="{StaticResource GlassButton}" Click="ReloadWallpaper_Click" />
                                     </Grid>
                                 </StackPanel>
                             </Border>
@@ -841,7 +854,7 @@
                             </StackPanel.RenderTransform>
                             <Border Style="{StaticResource GlassSectionCard}">
                                 <StackPanel>
-                                    <TextBlock Text="SUCHQUELLEN" FontSize="9.5" FontWeight="SemiBold" Foreground="{DynamicResource BarMutedBrush}" Margin="1,0,0,8" />
+                                    <TextBlock x:Name="SecSearchSourcesText" Text="SUCHQUELLEN" FontSize="9.5" FontWeight="SemiBold" Foreground="{DynamicResource BarMutedBrush}" Margin="1,0,0,8" />
                                     <CheckBox x:Name="AppsToggle" Style="{StaticResource GlassToggle}" Content="Apps &amp; Programme" Margin="0,0,0,7" Checked="Toggle_Changed" Unchecked="Toggle_Changed" />
                                     <CheckBox x:Name="FilesToggle" Style="{StaticResource GlassToggle}" Content="Dateien &amp; Ordner" Margin="0,0,0,7" Checked="Toggle_Changed" Unchecked="Toggle_Changed" />
                                     <CheckBox x:Name="WholePcToggle" Style="{StaticResource GlassToggle}" Content="Gesamten PC (C:\, D:\)" Margin="0,0,0,7" Checked="WholePcToggle_Changed" Unchecked="WholePcToggle_Changed" />
@@ -853,13 +866,15 @@
 
                             <Border Style="{StaticResource GlassSectionCard}" Margin="0">
                                 <StackPanel>
-                                    <TextBlock Text="EXTRAS &amp; SPRACHE" FontSize="9.5" FontWeight="SemiBold" Foreground="{DynamicResource BarMutedBrush}" Margin="1,0,0,8" />
+                                    <TextBlock x:Name="SecExtrasVoiceText" Text="EXTRAS &amp; SPRACHE" FontSize="9.5" FontWeight="SemiBold" Foreground="{DynamicResource BarMutedBrush}" Margin="1,0,0,8" />
                                     <CheckBox x:Name="ClipboardToggle" Style="{StaticResource GlassToggle}" Content="Clipboard-Verlauf (/clip)" Margin="0,0,0,7" Checked="Toggle_Changed" Unchecked="Toggle_Changed" />
+                                    <CheckBox x:Name="GlobalClipboardToggle" Style="{StaticResource GlassToggle}" Content="Zwischenablage global suchen" Margin="0,0,0,7" Checked="Toggle_Changed" Unchecked="Toggle_Changed" />
                                     <CheckBox x:Name="NotesTimerToggle" Style="{StaticResource GlassToggle}" Content="Notizen &amp; Timer (/note, /timer)" Margin="0,0,0,7" Checked="Toggle_Changed" Unchecked="Toggle_Changed" />
                                     <CheckBox x:Name="ShortcutsToggle" Style="{StaticResource GlassToggle}" Content="Eigene Shortcuts (/sc)" Margin="0,0,0,7" Checked="Toggle_Changed" Unchecked="Toggle_Changed" />
+                                    <CheckBox x:Name="PluginsToggle" Style="{StaticResource GlassToggle}" Content="Slash-Plugins (/plugins)" Margin="0,0,0,7" Checked="Toggle_Changed" Unchecked="Toggle_Changed" />
                                     <CheckBox x:Name="LivePreviewToggle" Style="{StaticResource GlassToggle}" Content="Live-Vorschau für Dateien" Margin="0,0,0,7" Checked="Toggle_Changed" Unchecked="Toggle_Changed" />
                                     <CheckBox x:Name="InterestFeedToggle" Style="{StaticResource GlassToggle}" Content="Vorschläge bei leerer Bar" Margin="0,0,0,9" Checked="Toggle_Changed" Unchecked="Toggle_Changed" />
-                                    <TextBlock Text="SPRACHERKENNUNG" FontSize="9.5" FontWeight="SemiBold" Foreground="{DynamicResource BarMutedBrush}" Margin="1,2,0,5" />
+                                    <TextBlock x:Name="SecSpeechText" Text="SPRACHERKENNUNG" FontSize="9.5" FontWeight="SemiBold" Foreground="{DynamicResource BarMutedBrush}" Margin="1,2,0,5" />
                                     <ComboBox x:Name="SpeechEngineCombo"
                                               Style="{StaticResource GlassComboBox}"
                                               Margin="0,0,0,5"
@@ -869,8 +884,16 @@
                                         <ComboBoxItem Tag="whisper:tiny" Content="Faster-Whisper Tiny (Ultra-schnell)" />
                                         <ComboBoxItem Tag="speech8" Content="Speech 8.0 (Live-Streaming)" />
                                     </ComboBox>
-                                    <TextBlock Text="Tipp: Enter in leerer Bar startet/stoppt die Spracheingabe." FontSize="10" Foreground="{DynamicResource BarMutedBrush}" Margin="1,0,0,9" />
-                                    <Button Content="Shortcuts-Datei öffnen" Style="{StaticResource GlassButton}" HorizontalAlignment="Stretch" Click="OpenShortcuts_Click" />
+                                    <TextBlock x:Name="SpeechTipText" Text="Tipp: Enter in leerer Bar startet/stoppt die Spracheingabe." FontSize="10" Foreground="{DynamicResource BarMutedBrush}" Margin="1,0,0,9" />
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="6" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <Button x:Name="OpenShortcutsBtn" Grid.Column="0" Content="Shortcuts öffnen" Style="{StaticResource GlassButton}" Click="OpenShortcuts_Click" />
+                                        <Button x:Name="OpenPluginsBtn" Grid.Column="2" Content="Plugins öffnen" Style="{StaticResource GlassButton}" Click="OpenPlugins_Click" />
+                                    </Grid>
                                 </StackPanel>
                             </Border>
                         </StackPanel>
@@ -885,7 +908,22 @@
                             </StackPanel.RenderTransform>
                             <Border Style="{StaticResource GlassSectionCard}">
                                 <StackPanel>
-                                    <TextBlock Text="GLOBALER HOTKEY" FontSize="9.5" FontWeight="SemiBold" Foreground="{DynamicResource BarMutedBrush}" Margin="1,0,0,6" />
+                                    <TextBlock x:Name="SecLanguageText" Text="SPRACHE / LANGUAGE" FontSize="9.5" FontWeight="SemiBold" Foreground="{DynamicResource BarMutedBrush}" Margin="1,0,0,7" />
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="6" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <RadioButton x:Name="LangDeRadio" Grid.Column="0" Style="{StaticResource GlassChipRadio}" GroupName="AppLang" Content="Deutsch" IsChecked="True" Checked="LanguageRadio_Changed" />
+                                        <RadioButton x:Name="LangEnRadio" Grid.Column="2" Style="{StaticResource GlassChipRadio}" GroupName="AppLang" Content="English" Checked="LanguageRadio_Changed" />
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Style="{StaticResource GlassSectionCard}">
+                                <StackPanel>
+                                    <TextBlock x:Name="SecHotkeyText" Text="GLOBALER HOTKEY" FontSize="9.5" FontWeight="SemiBold" Foreground="{DynamicResource BarMutedBrush}" Margin="1,0,0,6" />
                                     <Grid>
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="*" />
@@ -900,15 +938,15 @@
                                                  GotFocus="HotkeyBox_GotFocus"
                                                  LostFocus="HotkeyBox_LostFocus"
                                                  PreviewKeyDown="HotkeyBox_PreviewKeyDown" />
-                                        <Button Grid.Column="2" Content="Reset" Style="{StaticResource GlassButton}" Padding="10,5" Click="ResetHotkey_Click" />
+                                        <Button x:Name="ResetHotkeyBtn" Grid.Column="2" Content="Reset" Style="{StaticResource GlassButton}" Padding="10,5" Click="ResetHotkey_Click" />
                                     </Grid>
-                                    <TextBlock Text="Klicke ins Feld und drücke die gewünschte Tastenkombination." FontSize="10" Foreground="{DynamicResource BarMutedBrush}" Margin="1,5,0,0" />
+                                    <TextBlock x:Name="HotkeyTipText" Text="Klicke ins Feld und drücke die gewünschte Tastenkombination." FontSize="10" Foreground="{DynamicResource BarMutedBrush}" Margin="1,5,0,0" />
                                 </StackPanel>
                             </Border>
 
                             <Border Style="{StaticResource GlassSectionCard}">
                                 <StackPanel>
-                                    <TextBlock Text="SUCH-INDEX" FontSize="9.5" FontWeight="SemiBold" Foreground="{DynamicResource BarMutedBrush}" Margin="1,0,0,6" />
+                                    <TextBlock x:Name="SecIndexText" Text="SUCH-INDEX" FontSize="9.5" FontWeight="SemiBold" Foreground="{DynamicResource BarMutedBrush}" Margin="1,0,0,6" />
                                     <TextBlock x:Name="IndexStatsText" FontSize="11.5" Foreground="{DynamicResource BarTextBrush}" Margin="1,0,0,9" />
                                     <Grid>
                                         <Grid.ColumnDefinitions>
@@ -916,8 +954,8 @@
                                             <ColumnDefinition Width="6" />
                                             <ColumnDefinition Width="*" />
                                         </Grid.ColumnDefinitions>
-                                        <Button Grid.Column="0" Content="Index neu" Style="{StaticResource GlassButton}" Click="Reindex_Click" />
-                                        <Button Grid.Column="2" Content="Ordner +" Style="{StaticResource GlassButton}" Click="AddFolder_Click" />
+                                        <Button x:Name="ReindexBtn" Grid.Column="0" Content="Index neu" Style="{StaticResource GlassButton}" Click="Reindex_Click" />
+                                        <Button x:Name="AddFolderBtn" Grid.Column="2" Content="Ordner +" Style="{StaticResource GlassButton}" Click="AddFolder_Click" />
                                     </Grid>
                                 </StackPanel>
                             </Border>
@@ -925,7 +963,7 @@
                             <Border Style="{StaticResource GlassSectionCard}" Margin="0">
                                 <StackPanel>
                                     <CheckBox x:Name="AutostartToggle" Style="{StaticResource GlassToggle}" Content="Mit Windows starten" Margin="0,0,0,10" Checked="Autostart_Changed" Unchecked="Autostart_Changed" />
-                                    <Button Content="SearchFlow beenden" Style="{StaticResource GlassDangerButton}" HorizontalAlignment="Stretch" Click="ExitApp_Click" />
+                                    <Button x:Name="ExitAppBtn" Content="SearchFlow beenden" Style="{StaticResource GlassDangerButton}" HorizontalAlignment="Stretch" Click="ExitApp_Click" />
                                 </StackPanel>
                             </Border>
                         </StackPanel>

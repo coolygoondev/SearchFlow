@@ -14,7 +14,9 @@ public enum SearchResultKind
     Clipboard,
     Timer,
     Note,
-    Shortcut
+    Shortcut,
+    Plugin,
+    ThemePreset
 }
 
 public class SearchResultItem
@@ -31,4 +33,5 @@ public class SearchResultItem
     public int Score { get; set; }
     public bool IsCalculatorHero { get; init; }
     public DateTime? InstalledUtc { get; init; }
+    public string? PreviewImagePath { get; init; }
 }

@@ -53,9 +53,13 @@ public class SearchFlowConfig
     public bool EnableSystemCommands { get; set; } = true;
     public bool EnableDisplayFlow { get; set; } = true;
     public bool EnableClipboardHistory { get; set; } = true;
+    public bool EnableGlobalClipboardSearch { get; set; } = true;
     public bool EnableNotesAndTimer { get; set; } = true;
     public bool EnableShortcuts { get; set; } = true;
+    public bool EnablePlugins { get; set; } = true;
     public bool EnableLivePreview { get; set; } = true;
+    public string Language { get; set; } = "de";
+    public string? CustomTintHex { get; set; }
     public SearchFlowSpeechEngine SpeechEngine { get; set; } = SearchFlowSpeechEngine.Speech8;
     public string WhisperModel { get; set; } = "base";
 

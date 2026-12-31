@@ -27,6 +27,8 @@ public class SearchIndexService : IDisposable
     private readonly NotesService? _notesService;
     private readonly ShortcutsService? _shortcutsService;
     private readonly QuickTimerService? _timerService;
+    private readonly SlashPluginService? _pluginService;
+    private readonly ThemePresetService? _themePresetService;
     private readonly EverythingIpcService _everything = new();
     private List<SearchResultItem> _apps = [];
     private List<SearchResultItem> _files = [];
@@ -55,13 +57,17 @@ public class SearchIndexService : IDisposable
         ClipboardHistoryService? clipboardService = null,
         NotesService? notesService = null,
         ShortcutsService? shortcutsService = null,
-        QuickTimerService? timerService = null)
+        QuickTimerService? timerService = null,
+        SlashPluginService? pluginService = null,
+        ThemePresetService? themePresetService = null)
     {
         _configService = configService;
         _clipboardService = clipboardService;
         _notesService = notesService;
         _shortcutsService = shortcutsService;
         _timerService = timerService;
+        _pluginService = pluginService;
+        _themePresetService = themePresetService;
     }
 
     public async Task RebuildIndexAsync(SearchFlowConfig config)
@@ -300,17 +306,51 @@ public class SearchIndexService : IDisposable
 
             var entries = _clipboardService.GetEntries();
             if (!string.IsNullOrEmpty(filter))
-                entries = entries.Where(e => e.Text.Contains(filter, StringComparison.OrdinalIgnoreCase)).ToList();
+            {
+                entries = entries.Where(e =>
+                {
+                    if (e.EntryKind == "image")
+                    {
+                        var imgMeta = $"bild image png screenshot {e.ImageWidth}x{e.ImageHeight} {e.ImageWidth}×{e.ImageHeight}";
+                        return imgMeta.Contains(filter, StringComparison.OrdinalIgnoreCase);
+                    }
+                    return e.Text.Contains(filter, StringComparison.OrdinalIgnoreCase);
+                }).ToList();
+            }
 
             foreach (var entry in entries.Take(15))
             {
+                if (entry.EntryKind == "image" && !string.IsNullOrWhiteSpace(entry.ImagePath) && File.Exists(entry.ImagePath))
+                {
+                    results.Add(new SearchResultItem
+                    {
+                        Id = $"clipimg:{entry.ImageHash ?? entry.CopiedUtc.Ticks.ToString()}",
+                        Title = LocalizationService.IsEnglish
+                            ? $"Image ({entry.ImageWidth}×{entry.ImageHeight})"
+                            : $"Bild ({entry.ImageWidth}×{entry.ImageHeight})",
+                        Subtitle = LocalizationService.IsEnglish
+                            ? $"Copied {FormatRelativeTime(entry.CopiedUtc)}  •  Enter copies image"
+                            : $"Kopiert {FormatRelativeTime(entry.CopiedUtc)}  •  Enter kopiert Bild",
+                        Badge = LocalizationService.IsEnglish ? "Image" : "Bild",
+                        Glyph = "▣",
+                        Kind = SearchResultKind.Clipboard,
+                        TargetPath = $"clip:image:{entry.ImagePath}",
+                        PreviewImagePath = entry.ImagePath,
+                        Icon = ClipboardHistoryService.LoadThumbnail(entry.ImagePath, 48),
+                        Score = 19000
+                    });
+                    continue;
+                }
+
                 string singleLine = entry.Text.Replace("\r\n", " ").Replace('\n', ' ').Replace('\r', ' ');
                 if (singleLine.Length > 72) singleLine = singleLine[..72] + "…";
                 results.Add(new SearchResultItem
                 {
                     Id = $"clip:{entry.CopiedUtc.Ticks}",
                     Title = singleLine,
-                    Subtitle = $"Kopiert {FormatRelativeTime(entry.CopiedUtc)}  •  Enter kopiert erneut",
+                    Subtitle = LocalizationService.IsEnglish
+                        ? $"Copied {FormatRelativeTime(entry.CopiedUtc)}  •  Enter copies again"
+                        : $"Kopiert {FormatRelativeTime(entry.CopiedUtc)}  •  Enter kopiert erneut",
                     Badge = "Clipboard",
                     Glyph = "⎘",
                     Kind = SearchResultKind.Clipboard,
@@ -531,6 +571,124 @@ public class SearchIndexService : IDisposable
             return results;
         }
 
+        // 2e2. Theme presets (/theme)
+        if (_themePresetService != null &&
+            (query.Equals("/theme", StringComparison.OrdinalIgnoreCase) ||
+             query.StartsWith("/theme ", StringComparison.OrdinalIgnoreCase)))
+        {
+            string arg = query.Length > 6 ? query[6..].Trim() : string.Empty;
+
+            if (arg.Equals("export", StringComparison.OrdinalIgnoreCase))
+            {
+                results.Add(new SearchResultItem
+                {
+                    Title = LocalizationService.IsEnglish ? "Export Theme Share Code" : "Theme-Share-Code exportieren",
+                    Subtitle = LocalizationService.IsEnglish ? "Copies sf-theme:... code to clipboard" : "Kopiert sf-theme:... Code in die Zwischenablage",
+                    Badge = "Theme",
+                    Glyph = "◈",
+                    Kind = SearchResultKind.ThemePreset,
+                    TargetPath = "theme:export",
+                    Score = 20000
+                });
+                return results;
+            }
+
+            if (arg.Equals("import", StringComparison.OrdinalIgnoreCase) ||
+                arg.StartsWith("import ", StringComparison.OrdinalIgnoreCase))
+            {
+                string code = arg.Length > 6 ? arg[6..].Trim() : string.Empty;
+                results.Add(new SearchResultItem
+                {
+                    Title = string.IsNullOrEmpty(code)
+                        ? (LocalizationService.IsEnglish ? "Import Theme from Clipboard" : "Theme aus Zwischenablage importieren")
+                        : (LocalizationService.IsEnglish ? "Import Theme Share Code" : "Theme-Share-Code importieren"),
+                    Subtitle = string.IsNullOrEmpty(code)
+                        ? (LocalizationService.IsEnglish ? "Reads sf-theme:... from clipboard and applies it" : "Liest sf-theme:... aus der Zwischenablage und wendet es an")
+                        : code[..Math.Min(64, code.Length)],
+                    Badge = "Theme",
+                    Glyph = "◈",
+                    Kind = SearchResultKind.ThemePreset,
+                    TargetPath = $"theme:import:{code}",
+                    Score = 20000
+                });
+                return results;
+            }
+
+            var presets = _themePresetService.GetAllPresets();
+            if (!string.IsNullOrEmpty(arg))
+                presets = presets.Where(p => p.Name.Contains(arg, StringComparison.OrdinalIgnoreCase)).ToList();
+
+            foreach (var p in presets)
+            {
+                results.Add(new SearchResultItem
+                {
+                    Id = $"theme:{p.Name}",
+                    Title = p.Name,
+                    Subtitle = $"{p.Theme}  •  Blur {(int)p.BlurRadius} px  •  Tint {(int)Math.Round(p.GlassOpacity * 100)}%" +
+                               (string.IsNullOrWhiteSpace(p.CustomTintHex) ? string.Empty : $"  •  {p.CustomTintHex}"),
+                    Badge = "Theme",
+                    Glyph = "◈",
+                    Kind = SearchResultKind.ThemePreset,
+                    TargetPath = $"theme:apply:{p.Name}",
+                    Score = 19000
+                });
+            }
+
+            results.Add(new SearchResultItem
+            {
+                Title = LocalizationService.IsEnglish ? "Copy Share Code (/theme export)" : "Share-Code kopieren (/theme export)",
+                Subtitle = LocalizationService.IsEnglish ? "Share your current glass look as a short code" : "Aktuelles Glas-Design als kurzen Code teilen",
+                Badge = "Theme",
+                Glyph = "↗",
+                Kind = SearchResultKind.ThemePreset,
+                TargetPath = "theme:export",
+                Score = 200
+            });
+            return results;
+        }
+
+        // 2e3. Slash plugins (/plugins + custom /triggers)
+        if (config.EnablePlugins && _pluginService != null)
+        {
+            if (query.Equals("/plugins", StringComparison.OrdinalIgnoreCase) ||
+                query.Equals("/plugin", StringComparison.OrdinalIgnoreCase))
+            {
+                foreach (var pl in _pluginService.GetEnabledPlugins())
+                {
+                    results.Add(new SearchResultItem
+                    {
+                        Id = $"plugininfo:{pl.Id}",
+                        Title = $"{pl.Trigger}  —  {pl.Name}",
+                        Subtitle = string.IsNullOrWhiteSpace(pl.Description) ? pl.ActionType : pl.Description,
+                        Badge = pl.Badge,
+                        Glyph = pl.Glyph,
+                        Kind = SearchResultKind.Plugin,
+                        TargetPath = $"plugin:fill:{pl.Trigger} ",
+                        Score = 19000
+                    });
+                }
+
+                results.Add(new SearchResultItem
+                {
+                    Title = LocalizationService.IsEnglish ? "Open Plugins Folder" : "Plugins-Ordner öffnen",
+                    Subtitle = _pluginService.PluginsDirectory,
+                    Badge = "Plugin",
+                    Glyph = "▤",
+                    Kind = SearchResultKind.Plugin,
+                    TargetPath = "plugin:openfolder",
+                    Score = 100
+                });
+                return results;
+            }
+
+            if (query.StartsWith('/'))
+            {
+                var pluginMatches = _pluginService.Match(query);
+                if (pluginMatches.Count > 0)
+                    return pluginMatches;
+            }
+        }
+
         // 2f. Match user's custom shortcuts directly in normal search
         if (config.EnableShortcuts && _shortcutsService != null)
         {
@@ -635,6 +793,54 @@ public class SearchIndexService : IDisposable
                 {
                     score += Math.Min(200, _configService.GetLaunchCount(cmd.TargetPath) * 25);
                     results.Add(CloneWithScore(cmd, score));
+                }
+            }
+        }
+
+        // 6b. Global Clipboard Search (recent copied text & images)
+        if (config.EnableClipboardHistory && config.EnableGlobalClipboardSearch && _clipboardService != null && lower.Length >= 2)
+        {
+            int clipAdded = 0;
+            bool wantsImage = lower.Contains("bild") || lower.Contains("image") || lower.Contains("screenshot") || lower.Contains("clip") || lower.Contains("png");
+            foreach (var entry in _clipboardService.GetEntries())
+            {
+                if (entry.EntryKind == "image" && wantsImage && !string.IsNullOrWhiteSpace(entry.ImagePath) && File.Exists(entry.ImagePath))
+                {
+                    results.Add(new SearchResultItem
+                    {
+                        Id = $"gclipimg:{entry.ImageHash ?? entry.CopiedUtc.Ticks.ToString()}",
+                        Title = LocalizationService.IsEnglish
+                            ? $"Image ({entry.ImageWidth}×{entry.ImageHeight})"
+                            : $"Bild ({entry.ImageWidth}×{entry.ImageHeight})",
+                        Subtitle = LocalizationService.IsEnglish
+                            ? $"Clipboard • {FormatRelativeTime(entry.CopiedUtc)}"
+                            : $"Clipboard • {FormatRelativeTime(entry.CopiedUtc)}",
+                        Badge = LocalizationService.IsEnglish ? "Image" : "Bild",
+                        Glyph = "▣",
+                        Kind = SearchResultKind.Clipboard,
+                        TargetPath = $"clip:image:{entry.ImagePath}",
+                        PreviewImagePath = entry.ImagePath,
+                        Icon = ClipboardHistoryService.LoadThumbnail(entry.ImagePath, 48),
+                        Score = 340
+                    });
+                    if (++clipAdded >= 3) break;
+                }
+                else if (entry.EntryKind == "text" && entry.Text.Contains(lower, StringComparison.OrdinalIgnoreCase))
+                {
+                    string singleLine = entry.Text.Replace("\r\n", " ").Replace('\n', ' ').Replace('\r', ' ');
+                    if (singleLine.Length > 68) singleLine = singleLine[..68] + "…";
+                    results.Add(new SearchResultItem
+                    {
+                        Id = $"gclip:{entry.CopiedUtc.Ticks}",
+                        Title = singleLine,
+                        Subtitle = $"Clipboard • {FormatRelativeTime(entry.CopiedUtc)}",
+                        Badge = "Clipboard",
+                        Glyph = "⎘",
+                        Kind = SearchResultKind.Clipboard,
+                        TargetPath = entry.Text,
+                        Score = 340
+                    });
+                    if (++clipAdded >= 3) break;
                 }
             }
         }

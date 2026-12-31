@@ -25,22 +25,41 @@ jobs:
       - name: Build Release
         run: dotnet build -c Release --nologo
 
-      - name: Publish Portable Win-x64
+      - name: Publish Framework-Dependent Win-x64
         run: dotnet publish -c Release -r win-x64 --self-contained false -o publish/SearchFlow --nologo
 
-      - name: Package ZIP
-        shell: pwsh
-        run: Compress-Archive -Path publish/SearchFlow/* -DestinationPath SearchFlow-win-x64.zip -Force
+      - name: Publish Portable Single-File Win-x64
+        run: dotnet publish -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -o publish/SearchFlow-portable --nologo
 
-      - name: Upload Build Artifact
+      - name: Package ZIPs & Checksums
+        shell: pwsh
+        run: |
+          Compress-Archive -Path publish/SearchFlow/* -DestinationPath SearchFlow-win-x64.zip -Force
+          Compress-Archive -Path publish/SearchFlow-portable/* -DestinationPath SearchFlow-win-x64-portable.zip -Force
+          $h1 = (Get-FileHash SearchFlow-win-x64.zip -Algorithm SHA256).Hash
+          $h2 = (Get-FileHash SearchFlow-win-x64-portable.zip -Algorithm SHA256).Hash
+          "$h1  SearchFlow-win-x64.zip`n$h2  SearchFlow-win-x64-portable.zip" | Set-Content -Path SHA256SUMS.txt -Encoding UTF8
+
+      - name: Upload Framework-Dependent Artifact
         uses: actions/upload-artifact@v4
         with:
           name: SearchFlow-win-x64
           path: SearchFlow-win-x64.zip
 
+      - name: Upload Portable Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: SearchFlow-win-x64-portable
+          path: |
+            SearchFlow-win-x64-portable.zip
+            SHA256SUMS.txt
+
       - name: Publish GitHub Release
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
-          files: SearchFlow-win-x64.zip
+          files: |
+            SearchFlow-win-x64.zip
+            SearchFlow-win-x64-portable.zip
+            SHA256SUMS.txt
           generate_release_notes: true

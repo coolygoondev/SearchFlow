@@ -1,0 +1,15 @@
+PackageIdentifier: coolygoondev.SearchFlow
+PackageVersion: 1.1.0
+InstallerType: zip
+NestedInstallerType: portable
+NestedInstallerFiles:
+  - RelativeFilePath: SearchFlow.exe
+    PortableCommandAlias: searchflow
+Commands:
+  - searchflow
+Installers:
+  - Architecture: x64
+    InstallerUrl: https://github.com/coolygoondev/SearchFlow/releases/download/v1.1.0/SearchFlow-win-x64-portable.zip
+    InstallerSha256: REPLACE_WITH_RELEASE_SHA256
+ManifestType: installer
+ManifestVersion: 1.6.0

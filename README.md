@@ -76,14 +76,40 @@ Windows Search is slow and cluttered. Most third-party launchers give you a plai
 | `hdr`, `sound`, `bluetooth`, `vpn` | Jump straight to Windows 11 `ms-settings:` pages |
 | `/google <query>` | Instant Google search |
 | `/yt <query>` | Instant YouTube search |
-| `/clip` or `/c` (`/clip clear`) | Browse & paste last 40 clipboard entries |
+| `/clip` or `/c` (`/clip clear`) | Browse & paste last 40 text **and image** clipboard entries (with thumbnails!) |
 | `/timer 5m Tea` (`/timer stop`) | Quick timer with live badge & tray notification |
 | `/note <text>` / `/notes` | Save & preview persistent local notes |
 | `/sc add <key> <target>` | Manage custom keyword shortcuts (`/sc del`, `/sc open`) |
+| `/theme` (`/theme export`, `/theme import`) | Switch built-in presets or share/import `sf-theme:` codes & `.sf-theme.json` |
+| `/plugins` or `/<trigger> <query>` | Run custom JSON slash-command plugins (`url`, `process`, `clipboard`, `script`) |
 | `Enter` *(empty bar)* | Start / stop voice input |
 | `Backspace` *(after voice)* | Deletes the full spoken word |
 | `"Open Chrome"` / `"Starte Chrome"` | Voice auto-launch |
 | `"Wechsle auf Desktop"` | Switch [DisplayFlow](https://github.com/coolygoondev/DisplayFlow) profile by voice |
+
+### Custom Slash-Command Plugins (`%LOCALAPPDATA%\SearchFlow\plugins\`)
+
+Drop any `*.json` file into `%LOCALAPPDATA%\SearchFlow\plugins\` (click **Open plugins** in Settings → Search to create the folder with a sample):
+
+```json
+{
+  "id": "wikipedia",
+  "name": "Wikipedia Search",
+  "trigger": "/wiki",
+  "description": "Search Wikipedia directly from SearchFlow",
+  "badge": "Wiki",
+  "glyph": "W",
+  "actionType": "url",
+  "targetTemplate": "https://en.wikipedia.org/wiki/Special:Search?search={encoded}",
+  "enabled": true
+}
+```
+
+Supported `actionType` values: `url` (`http`/`https` only), `process`, `clipboard`, and `script` (reads a JSON array of result items from stdout).
+
+### Theme Preset Sharing (`/theme`)
+
+Use **Export**, **Import**, or **Copy code** directly inside **Settings → Design**, or type `/theme` / `/theme export` / `/theme import` in the bar to apply built-in presets (`Liquid Glass`, `Midnight Frost`, `Crystal Light`, `Aurora Deep`, `Ultra Minimal`) or share custom `.sf-theme.json` files and `sf-theme:...` codes.
 
 ### Custom Voice Vocabulary (`voice_hints.json`)
 
@@ -147,11 +173,11 @@ Pair SearchFlow with **[DisplayFlow](https://github.com/coolygoondev/DisplayFlow
 
 ## Roadmap
 
-- [ ] Portable single-file release ZIP & `winget` manifest
-- [ ] Theme preset sharing & import/export
-- [ ] Optional plugin API for custom slash commands
-- [ ] Global clipboard search & image thumbnail previews
-- [ ] Multi-language UI (English & German switcher)
+- [x] Portable single-file release ZIP & `winget` manifest (`packaging/winget/`)
+- [x] Theme preset sharing & import/export (`.sf-theme.json` & `sf-theme:` codes + `/theme`)
+- [x] Optional plugin API for custom slash commands (`%LOCALAPPDATA%\SearchFlow\plugins\*.json` + `/plugins`)
+- [x] Global clipboard search & image thumbnail previews
+- [x] Multi-language UI (English & German switcher)
 
 ---
 

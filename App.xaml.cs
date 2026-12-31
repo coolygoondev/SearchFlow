@@ -27,6 +27,8 @@ public partial class App : Application
     private NotesService? _notesService;
     private ShortcutsService? _shortcutsService;
     private QuickTimerService? _timerService;
+    private SlashPluginService? _pluginService;
+    private ThemePresetService? _themePresetService;
     private TrayIconService? _trayIconService;
     private VoiceInputService? _voiceService;
     private SearchWindow? _searchWindow;
@@ -69,11 +71,14 @@ public partial class App : Application
 
         _configService = new ConfigService();
         _config = _configService.Load();
+        LocalizationService.SetLanguage(_config.Language);
         _clipboardService = new ClipboardHistoryService();
         _notesService = new NotesService();
         _shortcutsService = new ShortcutsService();
         _timerService = new QuickTimerService();
-        _indexService = new SearchIndexService(_configService, _clipboardService, _notesService, _shortcutsService, _timerService);
+        _pluginService = new SlashPluginService();
+        _themePresetService = new ThemePresetService();
+        _indexService = new SearchIndexService(_configService, _clipboardService, _notesService, _shortcutsService, _timerService, _pluginService, _themePresetService);
         _autostartService = new AutostartService();
         _hotkeyService = new HotkeyService();
         _backdropService = new WallpaperBackdropService { IncludeDesktopIcons = _config.IncludeDesktopIconsInBlur };
@@ -93,7 +98,9 @@ public partial class App : Application
             _shortcutsService,
             _timerService,
             _trayIconService,
-            _voiceService);
+            _voiceService,
+            _pluginService,
+            _themePresetService);
         MainWindow = _searchWindow;
 
         _hotkeyService.Triggered += () => Dispatcher.Invoke(() => _searchWindow.ToggleOrFocus());
@@ -175,7 +182,20 @@ public partial class App : Application
             sc.AddOrUpdate("gh", "https://github.com");
             var timer = new QuickTimerService();
 
-            using var idx = new SearchIndexService(cfgSvc, clip, notes, sc, timer);
+            // Minimal valid 1x1 PNG for clipboard image thumbnail test
+            byte[] tinyPng = Convert.FromBase64String(
+                "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=");
+            var imgEntry = clip.AddImageBytes(tinyPng, 1, 1);
+
+            // Plugin test setup
+            var pluginDir = Path.Combine(tmpDir, "plugins");
+            Directory.CreateDirectory(pluginDir);
+            File.WriteAllText(Path.Combine(pluginDir, "wiki.json"),
+                """{"id":"wiki","name":"Wikipedia","trigger":"/wiki","actionType":"url","targetTemplate":"https://en.wikipedia.org/wiki/Special:Search?search={encoded}","enabled":true}""");
+            var plugins = new SlashPluginService(pluginDir);
+            var themes = new ThemePresetService(Path.Combine(tmpDir, "themes"));
+
+            using var idx = new SearchIndexService(cfgSvc, clip, notes, sc, timer, plugins, themes);
             await idx.RebuildIndexAsync(cfg);
             Check("Index Rebuild", idx.AppCount > 0 && idx.FileCount > 0, $"{idx.AppCount} apps, {idx.FileCount} files/folders");
 
@@ -187,7 +207,29 @@ public partial class App : Application
             Check("/yt Command", yt.Count > 0 && yt[0].Kind == SearchResultKind.WebSearch, yt.FirstOrDefault()?.TargetPath ?? "none");
 
             var clipRes = idx.Search("/clip", cfg);
-            Check("/clip Command", clipRes.Count > 0 && clipRes[0].Kind == SearchResultKind.Clipboard, clipRes.FirstOrDefault()?.Title ?? "none");
+            bool clipTextOk = clipRes.Any(r => r.Kind == SearchResultKind.Clipboard && r.TargetPath == "Hallo SearchFlow Clipboard");
+            bool clipImgOk = imgEntry != null && clipRes.Any(r => r.Kind == SearchResultKind.Clipboard && !string.IsNullOrEmpty(r.PreviewImagePath) && File.Exists(r.PreviewImagePath));
+            Check("/clip Command", clipTextOk && clipImgOk, $"Text={clipTextOk}, ImageThumb={clipImgOk}");
+
+            var gClipRes = idx.Search("SearchFlow Clipboard", cfg);
+            Check("Global Clipboard Search", gClipRes.Any(r => r.Kind == SearchResultKind.Clipboard), $"Hits={gClipRes.Count(r => r.Kind == SearchResultKind.Clipboard)}");
+
+            var plugRes = idx.Search("/wiki searchflow", cfg);
+            Check("Slash Plugin API", plugRes.Count > 0 && plugRes[0].Kind == SearchResultKind.Plugin && (plugRes[0].TargetPath?.Contains("wikipedia.org") ?? false), plugRes.FirstOrDefault()?.TargetPath ?? "none");
+
+            var shareCode = ThemePresetService.ExportShareCode(cfg, "VerifyTheme");
+            bool shareOk = ThemePresetService.TryParseShareCode(shareCode, out var parsedTheme) && parsedTheme?.Name == "VerifyTheme";
+            var themeFile = Path.Combine(tmpDir, "verify.sf-theme.json");
+            ThemePresetService.ExportToFile(cfg, themeFile, "FileTheme");
+            bool fileThemeOk = ThemePresetService.ImportFromFile(themeFile)?.Name == "FileTheme";
+            var themeCmdRes = idx.Search("/theme", cfg);
+            Check("Theme Presets Import/Export", shareOk && fileThemeOk && themeCmdRes.Count > 0, $"ShareCode={shareOk}, File={fileThemeOk}, Presets={themeCmdRes.Count}");
+
+            LocalizationService.SetLanguage("en");
+            bool enOk = LocalizationService.T("Placeholder") == "Search";
+            LocalizationService.SetLanguage("de");
+            bool deOk = LocalizationService.T("Placeholder") == "Suchen";
+            Check("Localization DE/EN", enOk && deOk, $"EN={enOk}, DE={deOk}");
 
             var timerOk = QuickTimerService.TryParseTimerArgs("1m30s Tee", out var td, out var tl) && (int)td.TotalSeconds == 90 && tl == "Tee";
             Check("/timer Parser", timerOk, $"90s/{tl}");
@@ -214,7 +256,7 @@ public partial class App : Application
             using var hk = new HotkeyService();
             using var tray = new TrayIconService();
             using var voice = new VoiceInputService();
-            var win = new SearchWindow(cfg, cfgSvc, idx, auto, hk, backdrop, clip, notes, sc, timer, tray, voice);
+            var win = new SearchWindow(cfg, cfgSvc, idx, auto, hk, backdrop, clip, notes, sc, timer, tray, voice, plugins, themes);
             win.AllowExit();
             win.Close();
             var v1 = VoiceInputService.ParseVoiceCommand("starte anti gravity.");

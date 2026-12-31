@@ -9,6 +9,10 @@ public class TrayIconService : IDisposable
 {
     private readonly NotifyIcon _notifyIcon;
     private readonly ContextMenuStrip _menu;
+    private readonly ToolStripMenuItem _toggleItem;
+    private readonly ToolStripMenuItem _reindexItem;
+    private readonly ToolStripMenuItem _settingsItem;
+    private readonly ToolStripMenuItem _exitItem;
     private readonly Icon _icon;
     private bool _disposed;
 
@@ -27,26 +31,26 @@ public class TrayIconService : IDisposable
             Renderer = new DarkMenuRenderer()
         };
 
-        var toggleItem = new ToolStripMenuItem("Suche öffnen / fokussieren")
+        _toggleItem = new ToolStripMenuItem(LocalizationService.T("TrayToggle"))
         {
             Font = new Font("Segoe UI", 9f, FontStyle.Bold)
         };
-        toggleItem.Click += (_, _) => ToggleRequested?.Invoke();
-        _menu.Items.Add(toggleItem);
+        _toggleItem.Click += (_, _) => ToggleRequested?.Invoke();
+        _menu.Items.Add(_toggleItem);
 
-        var reindexItem = new ToolStripMenuItem("Index neu aufbauen");
-        reindexItem.Click += (_, _) => ReindexRequested?.Invoke();
-        _menu.Items.Add(reindexItem);
+        _reindexItem = new ToolStripMenuItem(LocalizationService.T("TrayReindex"));
+        _reindexItem.Click += (_, _) => ReindexRequested?.Invoke();
+        _menu.Items.Add(_reindexItem);
 
-        var settingsItem = new ToolStripMenuItem("Einstellungen…");
-        settingsItem.Click += (_, _) => SettingsRequested?.Invoke();
-        _menu.Items.Add(settingsItem);
+        _settingsItem = new ToolStripMenuItem(LocalizationService.T("TraySettings"));
+        _settingsItem.Click += (_, _) => SettingsRequested?.Invoke();
+        _menu.Items.Add(_settingsItem);
 
         _menu.Items.Add(new ToolStripSeparator());
 
-        var exitItem = new ToolStripMenuItem("Beenden");
-        exitItem.Click += (_, _) => ExitRequested?.Invoke();
-        _menu.Items.Add(exitItem);
+        _exitItem = new ToolStripMenuItem(LocalizationService.T("TrayExit"));
+        _exitItem.Click += (_, _) => ExitRequested?.Invoke();
+        _menu.Items.Add(_exitItem);
 
         _notifyIcon = new NotifyIcon
         {
@@ -110,6 +114,14 @@ public class TrayIconService : IDisposable
         path.AddArc(x, y + h - d, d, d, 90, 90);
         path.CloseFigure();
         return path;
+    }
+
+    public void RefreshLocalization()
+    {
+        _toggleItem.Text = LocalizationService.T("TrayToggle");
+        _reindexItem.Text = LocalizationService.T("TrayReindex");
+        _settingsItem.Text = LocalizationService.T("TraySettings");
+        _exitItem.Text = LocalizationService.T("TrayExit");
     }
 
     public void ShowNotification(string title, string message, ToolTipIcon icon = ToolTipIcon.Info)

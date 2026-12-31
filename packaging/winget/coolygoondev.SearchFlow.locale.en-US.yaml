@@ -1,0 +1,30 @@
+PackageIdentifier: coolygoondev.SearchFlow
+PackageVersion: 1.1.0
+PackageLocale: en-US
+Publisher: coolygoondev
+PublisherUrl: https://github.com/coolygoondev
+PublisherSupportUrl: https://github.com/coolygoondev/SearchFlow/issues
+PackageName: SearchFlow
+PackageUrl: https://coolygoondev.github.io/SearchFlow/
+License: MIT
+LicenseUrl: https://github.com/coolygoondev/SearchFlow/blob/main/LICENSE
+ShortDescription: Liquid Glass Spotlight launcher for Windows with live game/app blur, Everything IPC search, dual-engine voice, themes, and slash plugins.
+Description: >-
+  SearchFlow is a fast, open-source macOS-inspired Liquid Glass launcher for
+  Windows 10/11 featuring real-time screen blur over fullscreen games and apps,
+  sub-5ms Everything MFT IPC search, dual-engine voice recognition (Speech 8.0
+  DE/EN + optional Faster-Whisper), Dynamic Island animations, global clipboard
+  search with image thumbnails, theme preset sharing, custom slash plugins,
+  English/German UI, and native DisplayFlow companion integration.
+Moniker: searchflow
+Tags:
+  - launcher
+  - spotlight
+  - liquid-glass
+  - everything
+  - clipboard
+  - voice
+  - productivity
+  - windows11
+ManifestType: defaultLocale
+ManifestVersion: 1.6.0

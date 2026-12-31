@@ -15,9 +15,12 @@ using SearchFlow.Services;
 using Application = System.Windows.Application;
 using Clipboard = System.Windows.Clipboard;
 using Color = System.Windows.Media.Color;
+using ColorConverter = System.Windows.Media.ColorConverter;
 using KeyEventArgs = System.Windows.Input.KeyEventArgs;
 using MouseButtonEventArgs = System.Windows.Input.MouseButtonEventArgs;
+using OpenFileDialog = Microsoft.Win32.OpenFileDialog;
 using Point = System.Windows.Point;
+using SaveFileDialog = Microsoft.Win32.SaveFileDialog;
 using Rect = System.Windows.Rect;
 
 namespace SearchFlow.Views;
@@ -61,6 +64,8 @@ public partial class SearchWindow : Window
     private readonly QuickTimerService _timerService;
     private readonly TrayIconService _trayIconService;
     private readonly VoiceInputService _voiceService;
+    private readonly SlashPluginService _pluginService;
+    private readonly ThemePresetService _themePresetService;
     private readonly DispatcherTimer _copiedTimer;
     private readonly DispatcherTimer _launchTimer;
     private readonly DispatcherTimer _displayChangeTimer;
@@ -110,7 +115,9 @@ public partial class SearchWindow : Window
         ShortcutsService shortcutsService,
         QuickTimerService timerService,
         TrayIconService trayIconService,
-        VoiceInputService voiceService)
+        VoiceInputService voiceService,
+        SlashPluginService? pluginService = null,
+        ThemePresetService? themePresetService = null)
     {
         _suppressPopoverEvents = true;
         InitializeComponent();
@@ -127,6 +134,9 @@ public partial class SearchWindow : Window
         _timerService = timerService;
         _trayIconService = trayIconService;
         _voiceService = voiceService;
+        _pluginService = pluginService ?? new SlashPluginService();
+        _themePresetService = themePresetService ?? new ThemePresetService();
+        LocalizationService.SetLanguage(_config.Language);
         _voiceService.WhisperModel = _config.WhisperModel;
         _voiceService.EngineMode = _config.SpeechEngine;
         if (_config.SpeechEngine == SearchFlowSpeechEngine.FasterWhisper)
@@ -948,6 +958,16 @@ public partial class SearchWindow : Window
         }
 
         // Highlight rim subtly in blue when position is unlocked for dragging
+        if (!string.IsNullOrWhiteSpace(_config.CustomTintHex))
+        {
+            try
+            {
+                if (ColorConverter.ConvertFromString(_config.CustomTintHex) is Color custom)
+                    tintColor = Color.FromArgb(tintColor.A, custom.R, custom.G, custom.B);
+            }
+            catch { }
+        }
+
         LinearGradientBrush rimBrush;
         if (_config.PositionUnlocked && _config.Mode == SearchFlowMode.DesktopWidget)
         {
@@ -1049,37 +1069,102 @@ public partial class SearchWindow : Window
 
         if (!isWidget)
         {
-            PositionCardTitle.Text = "Spotlight-Popup aktiv";
-            PositionCardSubtitle.Text = "Wechsle zu Desktop-Widget zum Verschieben";
+            PositionCardTitle.Text = LocalizationService.T("PosSpotlightTitle");
+            PositionCardSubtitle.Text = LocalizationService.T("PosSpotlightSub");
             PositionIconGlyph.Text = "\uE72E";
             PositionBtnGlyph.Text = "\uE72E";
-            PositionBtnLabel.Text = "Gesperrt";
+            PositionBtnLabel.Text = LocalizationService.T("PosLockedBtn");
             PositionQuickCard.Background = new SolidColorBrush(Color.FromArgb(0x1E, 0xFF, 0xFF, 0xFF));
             PositionQuickCard.BorderBrush = new SolidColorBrush(Color.FromArgb(0x28, 0xFF, 0xFF, 0xFF));
             PositionIconBadge.Background = new SolidColorBrush(Color.FromArgb(0x1C, 0xFF, 0xFF, 0xFF));
         }
         else if (unlocked)
         {
-            PositionCardTitle.Text = "Leiste ist verschiebbar";
-            PositionCardSubtitle.Text = "Ziehe die Bar — Snap-Linien sind aktiv";
+            PositionCardTitle.Text = LocalizationService.T("PosUnlockedTitle");
+            PositionCardSubtitle.Text = LocalizationService.T("PosUnlockedSub");
             PositionIconGlyph.Text = "\uE7C2";
             PositionBtnGlyph.Text = "\uE72E";
-            PositionBtnLabel.Text = "Fixieren";
+            PositionBtnLabel.Text = LocalizationService.T("PosLockBtn");
             PositionQuickCard.Background = new SolidColorBrush(Color.FromArgb(0x38, 0x38, 0xBD, 0xF8));
             PositionQuickCard.BorderBrush = new SolidColorBrush(Color.FromArgb(0x90, 0x7D, 0xD3, 0xFC));
             PositionIconBadge.Background = new SolidColorBrush(Color.FromArgb(0x55, 0x0E, 0xA5, 0xE9));
         }
         else
         {
-            PositionCardTitle.Text = "Position gesperrt";
-            PositionCardSubtitle.Text = "Tippe auf Verschieben, um sie frei zu ziehen";
+            PositionCardTitle.Text = LocalizationService.T("PosLockedTitle");
+            PositionCardSubtitle.Text = LocalizationService.T("PosLockedSub");
             PositionIconGlyph.Text = "\uE7C2";
             PositionBtnGlyph.Text = "\uE7C2";
-            PositionBtnLabel.Text = "Verschieben";
+            PositionBtnLabel.Text = LocalizationService.T("PosMoveBtn");
             PositionQuickCard.Background = new SolidColorBrush(Color.FromArgb(0x22, 0xFF, 0xFF, 0xFF));
             PositionQuickCard.BorderBrush = new SolidColorBrush(Color.FromArgb(0x3A, 0xFF, 0xFF, 0xFF));
             PositionIconBadge.Background = new SolidColorBrush(Color.FromArgb(0x28, 0x60, 0xA5, 0xFA));
         }
+    }
+
+    public void ApplyLocalization()
+    {
+        if (_config == null) return;
+        LocalizationService.SetLanguage(_config.Language);
+
+        PlaceholderText.Text = LocalizationService.T("Placeholder");
+        FooterHintText.Text = LocalizationService.T("FooterHint");
+        SettingsTitleText.Text = LocalizationService.T("SettingsTitle");
+        DoneButton.Content = LocalizationService.T("Done");
+
+        TabDesignRadio.Content = LocalizationService.T("TabDesign");
+        TabSearchRadio.Content = LocalizationService.T("TabSearch");
+        TabSystemRadio.Content = LocalizationService.T("TabSystem");
+
+        SecGlassStyleText.Text = LocalizationService.T("SecGlassStyle");
+        BlurLabelText.Text = LocalizationService.T("BlurLabel");
+        OpacityLabelText.Text = LocalizationService.T("OpacityLabel");
+        RefractionLabelText.Text = LocalizationService.T("RefractionLabel");
+        ExportThemeBtn.Content = LocalizationService.T("BtnExportTheme");
+        ImportThemeBtn.Content = LocalizationService.T("BtnImportTheme");
+        CopyThemeCodeBtn.Content = LocalizationService.T("BtnCopyThemeCode");
+
+        SecModeBgText.Text = LocalizationService.T("SecModeBg");
+        WidgetModeRadio.Content = LocalizationService.T("ModeWidget");
+        SpotlightModeRadio.Content = LocalizationService.T("ModeSpotlight");
+        IncludeIconsToggle.Content = LocalizationService.T("TogDesktopIcons");
+        AlwaysOnTopToggle.Content = LocalizationService.T("TogAlwaysOnTop");
+        CenterBtn.Content = LocalizationService.T("BtnCenter");
+        ReloadWpBtn.Content = LocalizationService.T("BtnReloadWallpaper");
+
+        SecSearchSourcesText.Text = LocalizationService.T("SecSearchSources");
+        AppsToggle.Content = LocalizationService.T("TogApps");
+        FilesToggle.Content = LocalizationService.T("TogFiles");
+        WholePcToggle.Content = LocalizationService.T("TogWholePc");
+        CalcToggle.Content = LocalizationService.T("TogCalc");
+        DisplayFlowToggle.Content = LocalizationService.T("TogDisplayFlow");
+        CmdToggle.Content = LocalizationService.T("TogSystemCmds");
+
+        SecExtrasVoiceText.Text = LocalizationService.T("SecExtrasVoice");
+        ClipboardToggle.Content = LocalizationService.T("TogClipboard");
+        GlobalClipboardToggle.Content = LocalizationService.T("TogGlobalClip");
+        NotesTimerToggle.Content = LocalizationService.T("TogNotesTimer");
+        ShortcutsToggle.Content = LocalizationService.T("TogShortcuts");
+        PluginsToggle.Content = LocalizationService.T("TogPlugins");
+        LivePreviewToggle.Content = LocalizationService.T("TogLivePreview");
+        InterestFeedToggle.Content = LocalizationService.T("TogInterestFeed");
+        SecSpeechText.Text = LocalizationService.T("SecSpeech");
+        SpeechTipText.Text = LocalizationService.T("SpeechTip");
+        OpenShortcutsBtn.Content = LocalizationService.T("BtnOpenShortcuts");
+        OpenPluginsBtn.Content = LocalizationService.T("BtnOpenPlugins");
+
+        SecLanguageText.Text = LocalizationService.T("SecLanguage");
+        SecHotkeyText.Text = LocalizationService.T("SecHotkey");
+        ResetHotkeyBtn.Content = LocalizationService.T("BtnReset");
+        HotkeyTipText.Text = LocalizationService.T("HotkeyTip");
+        SecIndexText.Text = LocalizationService.T("SecIndex");
+        ReindexBtn.Content = LocalizationService.T("BtnReindex");
+        AddFolderBtn.Content = LocalizationService.T("BtnAddFolder");
+        AutostartToggle.Content = LocalizationService.T("TogAutostart");
+        ExitAppBtn.Content = LocalizationService.T("BtnExit");
+
+        UpdatePositionCardUi();
+        _trayIconService.RefreshLocalization();
     }
 
     private void SearchBar_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
@@ -1360,11 +1445,15 @@ public partial class SearchWindow : Window
             WholePcToggle.IsChecked = _config.SearchWholeComputer;
             CalcToggle.IsChecked = _config.EnableCalculator;
             ClipboardToggle.IsChecked = _config.EnableClipboardHistory;
+            GlobalClipboardToggle.IsChecked = _config.EnableGlobalClipboardSearch;
             NotesTimerToggle.IsChecked = _config.EnableNotesAndTimer;
             ShortcutsToggle.IsChecked = _config.EnableShortcuts;
+            PluginsToggle.IsChecked = _config.EnablePlugins;
             LivePreviewToggle.IsChecked = _config.EnableLivePreview;
             DisplayFlowToggle.IsChecked = _config.EnableDisplayFlow;
             CmdToggle.IsChecked = _config.EnableSystemCommands;
+            LangDeRadio.IsChecked = !string.Equals(_config.Language, "en", StringComparison.OrdinalIgnoreCase);
+            LangEnRadio.IsChecked = string.Equals(_config.Language, "en", StringComparison.OrdinalIgnoreCase);
             SpeechEngineCombo.SelectedIndex = _config.SpeechEngine == SearchFlowSpeechEngine.Speech8
                 ? 3
                 : _config.WhisperModel?.ToLowerInvariant() switch
@@ -1376,6 +1465,7 @@ public partial class SearchWindow : Window
 
             AutostartToggle.IsChecked = _autostartService.IsEnabled();
             IndexStatsText.Text = $"{_indexService.AppCount} Apps  •  {_indexService.FileCount:N0} Dateien/Ordner";
+            ApplyLocalization();
         }
         finally
         {
@@ -1935,7 +2025,21 @@ public partial class SearchWindow : Window
 
         try
         {
-            if (item.Kind == SearchResultKind.Clipboard && !string.IsNullOrWhiteSpace(item.TargetPath) && item.TargetPath != "clip:clear")
+            if (item.Kind == SearchResultKind.Clipboard && !string.IsNullOrEmpty(item.PreviewImagePath) && File.Exists(item.PreviewImagePath))
+            {
+                var thumb = ClipboardHistoryService.LoadThumbnail(item.PreviewImagePath, 220);
+                if (thumb != null)
+                {
+                    PreviewImage.Source = thumb;
+                    PreviewImageWrap.Visibility = Visibility.Visible;
+                    PreviewMetaText.Text = item.Title;
+                    PreviewContentText.Text = item.Subtitle;
+                    PreviewPanel.Visibility = Visibility.Visible;
+                    return;
+                }
+            }
+
+            if (item.Kind == SearchResultKind.Clipboard && !string.IsNullOrWhiteSpace(item.TargetPath) && item.TargetPath != "clip:clear" && !item.TargetPath.StartsWith("clip:image:", StringComparison.Ordinal))
             {
                 PreviewImageWrap.Visibility = Visibility.Collapsed;
                 PreviewMetaText.Text = $"Clipboard  •  {item.TargetPath.Length} Zeichen";
@@ -2014,6 +2118,75 @@ public partial class SearchWindow : Window
         catch { }
     }
 
+    private void OpenPlugins_Click(object sender, RoutedEventArgs e)
+    {
+        _pluginService.EnsureDirectoryWithSample();
+        _pluginService.Reload();
+        try
+        {
+            Process.Start(new ProcessStartInfo { FileName = _pluginService.PluginsDirectory, UseShellExecute = true });
+        }
+        catch { }
+    }
+
+    private void ExportTheme_Click(object sender, RoutedEventArgs e)
+    {
+        var dlg = new SaveFileDialog
+        {
+            Title = "Export SearchFlow Theme Preset",
+            Filter = "SearchFlow Theme (*.sf-theme.json)|*.sf-theme.json|JSON (*.json)|*.json",
+            FileName = "my-theme.sf-theme.json",
+            DefaultExt = ".json"
+        };
+        if (dlg.ShowDialog() == true)
+        {
+            try
+            {
+                var name = Path.GetFileNameWithoutExtension(dlg.FileName).Replace(".sf-theme", string.Empty, StringComparison.OrdinalIgnoreCase);
+                ThemePresetService.ExportToFile(_config, dlg.FileName, name);
+                ShowCopiedBadge(LocalizationService.T("BadgeThemeExported"));
+            }
+            catch { }
+        }
+    }
+
+    private void ImportTheme_Click(object sender, RoutedEventArgs e)
+    {
+        var dlg = new OpenFileDialog
+        {
+            Title = "Import SearchFlow Theme Preset",
+            Filter = "SearchFlow Theme (*.sf-theme.json;*.json)|*.sf-theme.json;*.json|All files (*.*)|*.*"
+        };
+        if (dlg.ShowDialog() == true)
+        {
+            var preset = ThemePresetService.ImportFromFile(dlg.FileName);
+            if (preset != null)
+            {
+                ThemePresetService.ApplyToConfig(preset, _config);
+                _configService.Save(_config);
+                SyncPopoverControls();
+                ApplyTheme();
+                ShowCopiedBadge(LocalizationService.T("BadgeThemeApplied"));
+            }
+            else
+            {
+                ShowCopiedBadge(LocalizationService.T("BadgeThemeInvalid"));
+            }
+        }
+    }
+
+    private void CopyThemeCode_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            var code = ThemePresetService.ExportShareCode(_config, _config.Theme.ToString());
+            _clipboardService.SuppressNext(code);
+            Clipboard.SetText(code);
+            ShowCopiedBadge(LocalizationService.T("BadgeThemeCodeCopied"));
+        }
+        catch { }
+    }
+
     private void ExecuteItem(SearchResultItem item, bool revealInExplorer)
     {
         if (item.Kind == SearchResultKind.Clipboard)
@@ -2021,16 +2194,130 @@ public partial class SearchWindow : Window
             if (item.TargetPath == "clip:clear")
             {
                 _clipboardService.Clear();
-                ShowCopiedBadge("Geleert ✓");
+                ShowCopiedBadge(LocalizationService.T("BadgeCleared"));
+            }
+            else if (item.TargetPath?.StartsWith("clip:image:", StringComparison.Ordinal) == true)
+            {
+                var imgPath = item.TargetPath["clip:image:".Length..];
+                if (_clipboardService.RestoreImageToClipboard(imgPath))
+                    ShowCopiedBadge(LocalizationService.T("BadgeImageCopied"));
             }
             else if (!string.IsNullOrEmpty(item.TargetPath))
             {
                 _clipboardService.SuppressNext(item.TargetPath);
                 Clipboard.SetText(item.TargetPath);
-                ShowCopiedBadge("Kopiert ✓");
+                ShowCopiedBadge(LocalizationService.T("BadgeCopied"));
             }
             QueryTextBox.Clear();
             CollapseResults();
+            return;
+        }
+
+        if (item.Kind == SearchResultKind.ThemePreset)
+        {
+            var tp = item.TargetPath ?? string.Empty;
+            if (tp == "theme:export")
+            {
+                CopyThemeCode_Click(this, new RoutedEventArgs());
+            }
+            else if (tp.StartsWith("theme:import:", StringComparison.Ordinal))
+            {
+                var raw = tp["theme:import:".Length..].Trim();
+                if (string.IsNullOrEmpty(raw))
+                {
+                    try { raw = Clipboard.ContainsText() ? Clipboard.GetText() : string.Empty; } catch { }
+                }
+
+                if (ThemePresetService.TryParseShareCode(raw, out var imported) && imported != null)
+                {
+                    ThemePresetService.ApplyToConfig(imported, _config);
+                    _configService.Save(_config);
+                    SyncPopoverControls();
+                    ApplyTheme();
+                    ShowCopiedBadge(LocalizationService.T("BadgeThemeApplied"));
+                }
+                else
+                {
+                    ShowCopiedBadge(LocalizationService.T("BadgeThemeInvalid"));
+                }
+            }
+            else if (tp.StartsWith("theme:apply:", StringComparison.Ordinal))
+            {
+                var name = tp["theme:apply:".Length..].Trim();
+                var preset = _themePresetService.GetAllPresets()
+                    .FirstOrDefault(p => string.Equals(p.Name, name, StringComparison.OrdinalIgnoreCase));
+                if (preset != null)
+                {
+                    ThemePresetService.ApplyToConfig(preset, _config);
+                    _configService.Save(_config);
+                    SyncPopoverControls();
+                    ApplyTheme();
+                    ShowCopiedBadge(LocalizationService.T("BadgeThemeApplied"));
+                }
+            }
+            QueryTextBox.Clear();
+            CollapseResults();
+            return;
+        }
+
+        if (item.Kind == SearchResultKind.Plugin)
+        {
+            var tp = item.TargetPath ?? string.Empty;
+            if (tp == "plugin:openfolder")
+            {
+                OpenPlugins_Click(this, new RoutedEventArgs());
+                QueryTextBox.Clear();
+                CollapseResults();
+                return;
+            }
+            if (tp.StartsWith("plugin:fill:", StringComparison.Ordinal))
+            {
+                QueryTextBox.Text = tp["plugin:fill:".Length..];
+                QueryTextBox.CaretIndex = QueryTextBox.Text.Length;
+                QueryTextBox.Focus();
+                return;
+            }
+            if (tp.StartsWith("plugin:url:", StringComparison.Ordinal))
+            {
+                var url = tp["plugin:url:".Length..];
+                if (SlashPluginService.IsSafeHttpUrl(url))
+                {
+                    try { Process.Start(new ProcessStartInfo { FileName = url, UseShellExecute = true }); } catch { }
+                    ShowLaunchFeedback(item.Title);
+                }
+            }
+            else if (tp.StartsWith("plugin:clipboard:", StringComparison.Ordinal))
+            {
+                var text = tp["plugin:clipboard:".Length..];
+                _clipboardService.SuppressNext(text);
+                Clipboard.SetText(text);
+                ShowCopiedBadge(LocalizationService.T("BadgeCopied"));
+                QueryTextBox.Clear();
+                CollapseResults();
+                return;
+            }
+            else if (tp.StartsWith("plugin:process:", StringComparison.Ordinal) || tp.StartsWith("plugin:exec:", StringComparison.Ordinal))
+            {
+                int idx = tp.IndexOf(':', "plugin:".Length);
+                var target = idx >= 0 ? tp[(idx + 1)..] : string.Empty;
+                if (!string.IsNullOrWhiteSpace(target))
+                {
+                    try
+                    {
+                        Process.Start(new ProcessStartInfo
+                        {
+                            FileName = target,
+                            Arguments = item.Arguments ?? string.Empty,
+                            UseShellExecute = true
+                        });
+                    }
+                    catch { }
+                    ShowLaunchFeedback(item.Title);
+                }
+            }
+            QueryTextBox.Clear();
+            CollapseResults();
+            SendBehindAllApps();
             return;
         }
 
@@ -2534,6 +2821,7 @@ public partial class SearchWindow : Window
     private void ThemeRadio_Changed(object sender, RoutedEventArgs e)
     {
         if (_suppressPopoverEvents || _config == null) return;
+        _config.CustomTintHex = null;
         if (ThemeFrostedDarkRadio.IsChecked == true) _config.Theme = SearchFlowTheme.FrostedDark;
         else if (ThemeLightRadio.IsChecked == true) _config.Theme = SearchFlowTheme.LightGlass;
         else if (ThemeAcrylicRadio.IsChecked == true) _config.Theme = SearchFlowTheme.SystemAcrylic;
@@ -2541,6 +2829,14 @@ public partial class SearchWindow : Window
 
         _configService.Save(_config);
         ApplyTheme();
+    }
+
+    private void LanguageRadio_Changed(object sender, RoutedEventArgs e)
+    {
+        if (_suppressPopoverEvents || _config == null) return;
+        _config.Language = LangEnRadio.IsChecked == true ? "en" : "de";
+        _configService.Save(_config);
+        ApplyLocalization();
     }
 
     private void GlassSlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
@@ -2607,8 +2903,10 @@ public partial class SearchWindow : Window
         _config.SearchFiles = FilesToggle.IsChecked == true;
         _config.EnableCalculator = CalcToggle.IsChecked == true;
         _config.EnableClipboardHistory = ClipboardToggle.IsChecked == true;
+        _config.EnableGlobalClipboardSearch = GlobalClipboardToggle.IsChecked == true;
         _config.EnableNotesAndTimer = NotesTimerToggle.IsChecked == true;
         _config.EnableShortcuts = ShortcutsToggle.IsChecked == true;
+        _config.EnablePlugins = PluginsToggle.IsChecked == true;
         _config.EnableLivePreview = LivePreviewToggle.IsChecked == true;
         _config.EnableDisplayFlow = DisplayFlowToggle.IsChecked == true;
         _config.EnableSystemCommands = CmdToggle.IsChecked == true;
