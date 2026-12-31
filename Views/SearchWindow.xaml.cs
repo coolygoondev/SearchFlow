@@ -515,6 +515,12 @@ public partial class SearchWindow : Window
             GlassBody.Clip = new RectangleGeometry(
                 new Rect(0, 0, GlassBody.ActualWidth > 1 ? GlassBody.ActualWidth : fullW, GlassBody.ActualHeight > 1 ? GlassBody.ActualHeight : fullH),
                 radius, radius);
+
+            // Once the bar finishes unfolding from the dot, smoothly slide the suggestion feed out!
+            if (_isBarOpen && _config.ShowInterestFeed && !_popoverOpen && string.IsNullOrWhiteSpace(QueryTextBox.Text))
+            {
+                ShowInterestFeedIfEnabled();
+            }
         };
         clipGeom.BeginAnimation(RectangleGeometry.RectProperty, expandRect);
 
@@ -1418,7 +1424,7 @@ public partial class SearchWindow : Window
 
     private void ShowInterestFeedIfEnabled()
     {
-        if (_config == null || !_config.ShowInterestFeed || _popoverOpen || _isDraggingWidget)
+        if (_config == null || !_config.ShowInterestFeed || _popoverOpen || _isDraggingWidget || _isMorphingBar)
             return;
         if (_config.Mode == SearchFlowMode.DesktopWidget && _config.PositionUnlocked)
             return;
@@ -2445,11 +2451,17 @@ public partial class SearchWindow : Window
         InnerGlassRim.CornerRadius = new CornerRadius(21);
         TopSpecular.CornerRadius = new CornerRadius(20, 20, 12, 12);
         BottomRefraction.CornerRadius = new CornerRadius(0, 0, 20, 20);
+        ResultsContainer.BeginAnimation(OpacityProperty, null);
+        ResultsLayoutScale.BeginAnimation(ScaleTransform.ScaleYProperty, null);
+        ResultsSlide.BeginAnimation(TranslateTransform.YProperty, null);
+        ResultsContainer.Opacity = 0;
+        ResultsLayoutScale.ScaleY = 0.0;
+        ResultsSlide.Y = -10;
         ResultsContainer.Visibility = Visibility.Visible;
         ApplySystemAcrylicState();
 
-        var fade = new DoubleAnimation(1, TimeSpan.FromMilliseconds(220)) { EasingFunction = EaseOutSmooth };
-        var height = new DoubleAnimation(1.0, TimeSpan.FromMilliseconds(260)) { EasingFunction = EaseOutSmooth };
+        var fade = new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(220)) { EasingFunction = EaseOutSmooth };
+        var height = new DoubleAnimation(0.0, 1.0, TimeSpan.FromMilliseconds(270)) { EasingFunction = EaseOutSmooth };
         height.Completed += (_, _) =>
         {
             if (_resultsVisible)
@@ -2457,7 +2469,7 @@ public partial class SearchWindow : Window
         };
         ResultsContainer.BeginAnimation(OpacityProperty, fade);
         ResultsLayoutScale.BeginAnimation(ScaleTransform.ScaleYProperty, height);
-        ResultsSlide.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(0, TimeSpan.FromMilliseconds(260)) { EasingFunction = EaseOutSmooth });
+        ResultsSlide.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(-10, 0, TimeSpan.FromMilliseconds(270)) { EasingFunction = EaseOutSmooth });
         Dispatcher.BeginInvoke(DispatcherPriority.Loaded, new Action(UpdateClipsAndBackdrops));
     }
 
