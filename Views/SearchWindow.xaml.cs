@@ -1025,7 +1025,54 @@ public partial class SearchWindow : Window
         }
 
         ApplyTheme();
+        UpdatePositionCardUi();
         UpdateSnapOverlayVisibility();
+    }
+
+    private void UpdatePositionCardUi()
+    {
+        if (PositionQuickCard == null || _config == null) return;
+        bool isWidget = _config.Mode == SearchFlowMode.DesktopWidget;
+        bool unlocked = isWidget && _config.PositionUnlocked;
+
+        PositionQuickCard.IsEnabled = isWidget;
+        PositionQuickCard.Opacity = isWidget ? 1.0 : 0.45;
+        PositionToggleBtn.IsEnabled = isWidget;
+        PositionCenterBtn.Visibility = unlocked ? Visibility.Visible : Visibility.Collapsed;
+
+        if (!isWidget)
+        {
+            PositionCardTitle.Text = "Spotlight-Popup aktiv";
+            PositionCardSubtitle.Text = "Wechsle zu Desktop-Widget zum Verschieben";
+            PositionIconGlyph.Text = "\uE72E";
+            PositionBtnGlyph.Text = "\uE72E";
+            PositionBtnLabel.Text = "Gesperrt";
+            PositionQuickCard.Background = new SolidColorBrush(Color.FromArgb(0x1E, 0xFF, 0xFF, 0xFF));
+            PositionQuickCard.BorderBrush = new SolidColorBrush(Color.FromArgb(0x28, 0xFF, 0xFF, 0xFF));
+            PositionIconBadge.Background = new SolidColorBrush(Color.FromArgb(0x1C, 0xFF, 0xFF, 0xFF));
+        }
+        else if (unlocked)
+        {
+            PositionCardTitle.Text = "Leiste ist verschiebbar";
+            PositionCardSubtitle.Text = "Ziehe die Bar — Snap-Linien sind aktiv";
+            PositionIconGlyph.Text = "\uE7C2";
+            PositionBtnGlyph.Text = "\uE72E";
+            PositionBtnLabel.Text = "Fixieren";
+            PositionQuickCard.Background = new SolidColorBrush(Color.FromArgb(0x38, 0x38, 0xBD, 0xF8));
+            PositionQuickCard.BorderBrush = new SolidColorBrush(Color.FromArgb(0x90, 0x7D, 0xD3, 0xFC));
+            PositionIconBadge.Background = new SolidColorBrush(Color.FromArgb(0x55, 0x0E, 0xA5, 0xE9));
+        }
+        else
+        {
+            PositionCardTitle.Text = "Position gesperrt";
+            PositionCardSubtitle.Text = "Tippe auf Verschieben, um sie frei zu ziehen";
+            PositionIconGlyph.Text = "\uE7C2";
+            PositionBtnGlyph.Text = "\uE7C2";
+            PositionBtnLabel.Text = "Verschieben";
+            PositionQuickCard.Background = new SolidColorBrush(Color.FromArgb(0x22, 0xFF, 0xFF, 0xFF));
+            PositionQuickCard.BorderBrush = new SolidColorBrush(Color.FromArgb(0x3A, 0xFF, 0xFF, 0xFF));
+            PositionIconBadge.Background = new SolidColorBrush(Color.FromArgb(0x28, 0x60, 0xA5, 0xFA));
+        }
     }
 
     private void SearchBar_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
@@ -1286,7 +1333,7 @@ public partial class SearchWindow : Window
             BlurSlider.Value = Math.Clamp(_config.BlurRadius, 4, 44);
             OpacitySlider.Value = Math.Clamp(_config.GlassOpacity, 0.06, 0.88);
             RefractionSlider.Value = Math.Clamp(_config.RefractionStrength, 0, 1);
-            BlurValText.Text = $"{Math.Round(BlurSlider.Value)}";
+            BlurValText.Text = $"{Math.Round(BlurSlider.Value)} px";
             OpacityValText.Text = $"{Math.Round(OpacitySlider.Value * 100)} %";
             RefractionValText.Text = $"{Math.Round(RefractionSlider.Value * 100)} %";
 
@@ -1294,8 +1341,7 @@ public partial class SearchWindow : Window
             SpotlightModeRadio.IsChecked = _config.Mode == SearchFlowMode.SpotlightPopup;
             IncludeIconsToggle.IsChecked = _config.IncludeDesktopIconsInBlur;
             InterestFeedToggle.IsChecked = _config.ShowInterestFeed;
-            UnlockPosToggle.IsChecked = _config.PositionUnlocked;
-            UnlockPosToggle.IsEnabled = _config.Mode == SearchFlowMode.DesktopWidget;
+            UpdatePositionCardUi();
             AlwaysOnTopToggle.IsChecked = _config.WidgetAlwaysOnTop;
             AlwaysOnTopToggle.IsEnabled = _config.Mode == SearchFlowMode.DesktopWidget;
 
@@ -2460,7 +2506,7 @@ public partial class SearchWindow : Window
         _config.GlassOpacity = Math.Round(OpacitySlider.Value, 2);
         _config.RefractionStrength = Math.Round(RefractionSlider.Value, 2);
 
-        BlurValText.Text = $"{(int)_config.BlurRadius}";
+        BlurValText.Text = $"{(int)_config.BlurRadius} px";
         OpacityValText.Text = $"{Math.Round(_config.GlassOpacity * 100)} %";
         RefractionValText.Text = $"{Math.Round(_config.RefractionStrength * 100)} %";
 
@@ -2472,7 +2518,7 @@ public partial class SearchWindow : Window
     {
         if (_suppressPopoverEvents || _config == null) return;
         _config.Mode = SpotlightModeRadio.IsChecked == true ? SearchFlowMode.SpotlightPopup : SearchFlowMode.DesktopWidget;
-        UnlockPosToggle.IsEnabled = _config.Mode == SearchFlowMode.DesktopWidget;
+        UpdatePositionCardUi();
         AlwaysOnTopToggle.IsEnabled = _config.Mode == SearchFlowMode.DesktopWidget;
         _configService.Save(_config);
         ApplyModeSettings();
@@ -2498,11 +2544,18 @@ public partial class SearchWindow : Window
         UpdateClipsAndBackdrops();
     }
 
+    private void PositionToggleBtn_Click(object sender, RoutedEventArgs e)
+    {
+        if (_config == null || _config.Mode != SearchFlowMode.DesktopWidget) return;
+        _config.PositionUnlocked = !_config.PositionUnlocked;
+        _configService.Save(_config);
+        ApplyModeSettings();
+    }
+
     private void Toggle_Changed(object sender, RoutedEventArgs e)
     {
         if (_suppressPopoverEvents || _config == null) return;
         _config.ShowInterestFeed = InterestFeedToggle.IsChecked == true;
-        _config.PositionUnlocked = UnlockPosToggle.IsChecked == true;
         _config.WidgetAlwaysOnTop = AlwaysOnTopToggle.IsChecked == true;
         _config.SearchApps = AppsToggle.IsChecked == true;
         _config.SearchFiles = FilesToggle.IsChecked == true;
