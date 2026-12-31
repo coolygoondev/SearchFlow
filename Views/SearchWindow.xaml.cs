@@ -214,6 +214,7 @@ public partial class SearchWindow : Window
         SourceInitialized += OnSourceInitialized;
         Loaded += OnLoaded;
         Deactivated += OnDeactivated;
+        Activated += OnActivated;
         LocationChanged += (_, _) => OnGeometryChanged(persist: true, refreshBackdrop: true);
         SizeChanged += (_, _) => OnGeometryChanged(persist: false, refreshBackdrop: false);
 
@@ -1086,6 +1087,7 @@ public partial class SearchWindow : Window
         if (_config.Mode != SearchFlowMode.DesktopWidget || !_config.PositionUnlocked)
         {
             QueryTextBox.Focus();
+            Dispatcher.BeginInvoke(DispatcherPriority.Input, new Action(ShowInterestFeedIfEnabled));
             return;
         }
 
@@ -1414,21 +1416,53 @@ public partial class SearchWindow : Window
         AnimateDotToBar();
     }
 
-    private void QueryTextBox_GotFocus(object sender, RoutedEventArgs e)
+    private void ShowInterestFeedIfEnabled()
     {
-        if (_popoverOpen)
-            ClosePopover();
-
-        if (!_config.ShowInterestFeed || !IsActive || !string.IsNullOrWhiteSpace(QueryTextBox.Text))
+        if (_config == null || !_config.ShowInterestFeed || _popoverOpen || _isDraggingWidget)
+            return;
+        if (_config.Mode == SearchFlowMode.DesktopWidget && _config.PositionUnlocked)
+            return;
+        if (!string.IsNullOrWhiteSpace(QueryTextBox.Text))
+            return;
+        if (!IsActive && !QueryTextBox.IsKeyboardFocusWithin)
             return;
 
-        // Show smart Interest-Feed only if explicitly enabled in settings
         var feed = _indexService.GetInterestFeed(_config, maxResults: 8);
         if (feed.Count > 0)
         {
             ResultsListBox.ItemsSource = feed;
             ExpandResults();
-            ResultsListBox.SelectedIndex = 0;
+            if (ResultsListBox.SelectedIndex < 0)
+                ResultsListBox.SelectedIndex = 0;
+        }
+    }
+
+    private void OnActivated(object? sender, EventArgs e)
+    {
+        // Ensures suggestions also re-appear when clicking back into an already-focused empty bar
+        if (_config != null && _config.ShowInterestFeed && !_popoverOpen && string.IsNullOrWhiteSpace(QueryTextBox.Text))
+        {
+            Dispatcher.BeginInvoke(DispatcherPriority.Input, new Action(ShowInterestFeedIfEnabled));
+        }
+    }
+
+    private void QueryTextBox_GotFocus(object sender, RoutedEventArgs e)
+    {
+        if (_popoverOpen)
+            ClosePopover();
+
+        if (!_config.ShowInterestFeed || !string.IsNullOrWhiteSpace(QueryTextBox.Text))
+            return;
+
+        // Show immediately if already active, and always re-check on Input priority
+        // because WPF fires GotFocus BEFORE Window.IsActive flips to true when clicking back in!
+        if (IsActive)
+        {
+            ShowInterestFeedIfEnabled();
+        }
+        else
+        {
+            Dispatcher.BeginInvoke(DispatcherPriority.Input, new Action(ShowInterestFeedIfEnabled));
         }
     }
 
@@ -1446,7 +1480,7 @@ public partial class SearchWindow : Window
 
         if (string.IsNullOrWhiteSpace(text))
         {
-            if (_config.ShowInterestFeed && QueryTextBox.IsFocused && IsActive && !_popoverOpen)
+            if (_config.ShowInterestFeed && (QueryTextBox.IsFocused || IsActive) && !_popoverOpen)
             {
                 var feed = _indexService.GetInterestFeed(_config, maxResults: 8);
                 if (feed.Count > 0)

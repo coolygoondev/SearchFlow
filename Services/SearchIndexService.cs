@@ -203,9 +203,11 @@ public class SearchIndexService : IDisposable
             }
         }
 
+        var seenTitles = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         var top = candidates
             .OrderByDescending(c => c.Score)
             .ThenBy(c => c.Title.Length)
+            .Where(c => seenTitles.Add(c.Title))
             .Take(maxResults)
             .ToList();
 
